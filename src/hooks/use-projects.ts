@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { requireTenantId, getActiveTenantId } from "@/contexts/tenant-context";
 import { toast } from "sonner";
 import type { TaskPriority } from "@/hooks/use-tasks";
+import type { ProjectAsset, InstructionBlock } from "@/lib/project-brief";
 
 export type ProjectStatus = "planejado" | "em_andamento" | "pausado" | "concluido" | "cancelado";
 
@@ -28,6 +29,8 @@ export type ProjectRow = {
   entregas: ProjectDeliverable[];
   tags: string[] | null;
   observacoes: string | null;
+  assets: ProjectAsset[];
+  instrucoes: InstructionBlock[];
   created_by: string;
   created_at: string;
   updated_at: string;
@@ -54,8 +57,9 @@ export function useProjects() {
     queryKey: ["projects", tenantId],
     enabled: !!tenantId,
     queryFn: async (): Promise<ProjectRow[]> => {
+      if (!tenantId) return [];
       const { data, error } = await (supabase as any)
-        .from("projects").select("*").eq("tenant_id", tenantId!)
+        .from("projects").select("*").eq("tenant_id", tenantId)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as ProjectRow[];
@@ -69,7 +73,8 @@ export function useProjectAuditLogs(projectId?: string) {
     queryKey: ["project-audit", tenantId, projectId ?? "all"],
     enabled: !!tenantId,
     queryFn: async (): Promise<ProjectAuditLog[]> => {
-      let q = (supabase as any).from("project_audit_logs").select("*").eq("tenant_id", tenantId!).order("created_at", { ascending: false }).limit(200);
+      if (!tenantId) return [];
+      let q = (supabase as any).from("project_audit_logs").select("*").eq("tenant_id", tenantId).order("created_at", { ascending: false }).limit(200);
       if (projectId) q = q.eq("project_id", projectId);
       const { data, error } = await q;
       if (error) throw error;

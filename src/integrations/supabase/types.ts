@@ -2958,6 +2958,7 @@ export type Database = {
       }
       projects: {
         Row: {
+          assets: Json
           client_id: string | null
           concluido_em: string | null
           created_at: string
@@ -2967,6 +2968,7 @@ export type Database = {
           etapas: Json
           id: string
           inicio: string | null
+          instrucoes: Json
           lead_id: string | null
           observacoes: string | null
           owner_id: string | null
@@ -2981,6 +2983,7 @@ export type Database = {
           valor_total: number
         }
         Insert: {
+          assets?: Json
           client_id?: string | null
           concluido_em?: string | null
           created_at?: string
@@ -2990,6 +2993,7 @@ export type Database = {
           etapas?: Json
           id?: string
           inicio?: string | null
+          instrucoes?: Json
           lead_id?: string | null
           observacoes?: string | null
           owner_id?: string | null
@@ -3004,6 +3008,7 @@ export type Database = {
           valor_total?: number
         }
         Update: {
+          assets?: Json
           client_id?: string | null
           concluido_em?: string | null
           created_at?: string
@@ -3013,6 +3018,7 @@ export type Database = {
           etapas?: Json
           id?: string
           inicio?: string | null
+          instrucoes?: Json
           lead_id?: string | null
           observacoes?: string | null
           owner_id?: string | null

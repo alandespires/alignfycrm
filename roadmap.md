@@ -1,5 +1,10 @@
 # Roadmap
 
+## Projetos — assets e instruções
+- [ ] Salvar links de assets e blocos de instruções nos projetos.
+- [ ] Disponibilizar edição e consulta no cadastro e na ficha do projeto.
+- [ ] Validar criação, leitura e edição na tela e testes.
+
 ## Alinhamento e marketing da empresa
 - [x] Adicionar faixa compacta global de leads, clientes, oportunidades e pipeline.
 - [x] Remover E-mail/Landing Pages da navegação e organizar Marketing em campanhas, conteúdo, ideias e desempenho.

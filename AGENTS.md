@@ -7,3 +7,4 @@
 - Render commercial summary metrics through AppShell using shared tenant query caches so every CRM screen stays aligned.
 - Store account module restrictions in protected user_module_restrictions rows and enforce them through restrictive module RLS; navigation and route boundaries mirror the same permission.
 - Keep company marketing in the campaigns workspace, linking editorial items to campaigns and deriving performance from recorded results.
+- Store project assets and ordered instruction blocks in project JSON fields, sharing URL validation and editors between creation and details so execution checklists persist with tenant-scoped project access.

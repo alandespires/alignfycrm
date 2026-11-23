@@ -21,6 +21,8 @@ import {
 } from "@/components/ui/icons";
 import { ProjectTemplatesGallery } from "@/components/project-templates-gallery";
 import { AlignPanel, AlignPanelFooter, AlignPanelSection } from "@/components/align-panel";
+import { ProjectAssetsEditor, ProjectInstructionsEditor, ProjectBriefTab } from "@/components/project-brief";
+import { projectBriefSchema, type ProjectAsset, type InstructionBlock } from "@/lib/project-brief";
 
 export const Route = createFileRoute("/projetos")({
   head: () => pageHead("Controle de Projetos"),
@@ -271,7 +273,8 @@ function ProjetosPage() {
       {templatesOpen && <ProjectTemplatesGallery onClose={() => setTemplatesOpen(false)} />}
       {selected && (
         <ProjectDetailDrawer
-          project={selected}
+          key={selected.id}
+          project={projects.find(p => p.id === selected.id) ?? selected}
           onClose={() => setSelected(null)}
           onDelete={async (id) => { if (confirm("Excluir este projeto?")) { await del.mutateAsync(id); setSelected(null); } }}
           onUpdate={(patch) => upd.mutate({ id: selected.id, ...patch })}
@@ -308,16 +311,30 @@ function ProjectFormModal({ onClose }: { onClose: () => void }) {
   const [valor, setValor] = useState<string>("");
   const [clientId, setClientId] = useState<string>("");
   const [leadId, setLeadId] = useState<string>("");
+  const [tab, setTab] = useState("overview");
+  const [assets, setAssets] = useState<ProjectAsset[]>([]);
+  const [instructions, setInstructions] = useState<InstructionBlock[]>([]);
+  const [error, setError] = useState("");
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!titulo.trim()) return;
-    await create.mutateAsync({
+    if (create.isPending) return;
+    if (!titulo.trim()) { setError("Informe o título do projeto."); setTab("overview"); return; }
+    const brief = projectBriefSchema.safeParse({ assets, instrucoes: instructions });
+    if (!brief.success) {
+      setError(brief.error.issues[0]?.message || "Confira os campos.");
+      setTab(brief.error.issues[0]?.path[0] === "assets" ? "assets" : "instructions");
+      return;
+    }
+    setError("");
+    try { await create.mutateAsync({
       titulo: titulo.trim(), descricao: descricao.trim() || null,
       status, prioridade, prazo: prazo || null,
       valor_total: Number(valor) || 0, client_id: clientId || null, lead_id: leadId || null,
+      ...brief.data,
     });
     onClose();
+    } catch { /* keep form open; mutation displays the error */ }
   }
 
   return (
@@ -327,6 +344,9 @@ function ProjectFormModal({ onClose }: { onClose: () => void }) {
       eyebrow="Projeto"
       title="Novo projeto"
       widthClass="md:max-w-[640px]"
+      tabs={[{ id: "overview", label: "Projeto" }, { id: "assets", label: "Assets", count: assets.length }, { id: "instructions", label: "Instruções", count: instructions.length }]}
+      activeTab={tab}
+      onTabChange={setTab}
       footer={
         <AlignPanelFooter
           secondary={{ label: "Cancelar", onClick: onClose }}
@@ -335,6 +355,9 @@ function ProjectFormModal({ onClose }: { onClose: () => void }) {
       }
     >
       <form id="project-form" onSubmit={submit} className="space-y-3">
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <fieldset disabled={create.isPending} className="min-w-0 space-y-3">
+        {tab === "overview" && <>
         <Field label="Título *"><input required maxLength={200} value={titulo} onChange={(e) => setTitulo(e.target.value)} className="h-10 w-full rounded-lg border border-border bg-surface-2 px-3 text-sm focus:border-primary/60 focus:outline-none" /></Field>
         <Field label="Descrição"><textarea maxLength={2000} value={descricao} onChange={(e) => setDescricao(e.target.value)} rows={3} className="w-full rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm focus:border-primary/60 focus:outline-none" /></Field>
         <div className="grid grid-cols-2 gap-3">
@@ -363,6 +386,10 @@ function ProjectFormModal({ onClose }: { onClose: () => void }) {
             </select>
           </Field>
         </div>
+        </>}
+        {tab === "assets" && <ProjectAssetsEditor assets={assets} onChange={setAssets} />}
+        {tab === "instructions" && <ProjectInstructionsEditor blocks={instructions} onChange={setInstructions} />}
+        </fieldset>
       </form>
     </AlignPanel>
   );
@@ -426,6 +453,8 @@ function ProjectDetailDrawer({ project, onClose, onDelete, onUpdate, tasks, entr
       }
       tabs={[
         { id: "overview", label: "Visão geral" },
+        { id: "assets", label: "Assets", count: (project.assets ?? []).length },
+        { id: "instructions", label: "Instruções", count: (project.instrucoes ?? []).length },
         { id: "tasks", label: "Tarefas", count: tasks.length },
         { id: "finance", label: "Financeiro", count: entries.length },
         { id: "audit", label: "Histórico", count: logs.length },
@@ -470,6 +499,8 @@ function ProjectDetailDrawer({ project, onClose, onDelete, onUpdate, tasks, entr
           </div>
         </div>
       )}
+
+      {(tab === "assets" || tab === "instructions") && <ProjectBriefTab key={tab} projectId={project.id} assets={project.assets ?? []} blocks={project.instrucoes ?? []} kind={tab === "assets" ? "assets" : "instructions"} />}
 
       {tab === "tasks" && (
         <AlignPanelSection title={`Tarefas vinculadas (${tasks.length})`} icon={ListChecks}>
