@@ -286,7 +286,7 @@ export function useUpsertAppointment() {
       const tenantId = requireTenantId();
       if (input.id) {
         const { id, ...rest } = input;
-        const { data, error } = await supabase.from("appointments").update(rest).eq("id", id!).select().single();
+        const { data, error } = await supabase.from("appointments").update(rest as any).eq("id", id!).select().single();
         if (error) throw error;
         return data;
       }

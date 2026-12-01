@@ -72,14 +72,14 @@
 :root {
   --overlay: oklch(0.1 0 0 / 0.55);
   /* LIGHT MODE — clean, premium, lime accent on near-white */
-  --radius: 0.75rem;
+  --radius: 0.625rem;
 
-  --background: oklch(0.985 0.003 130);          /* near white #F9FEFB feel */
+  --background: oklch(0.985 0 0);          /* near white #F9FEFB feel */
   --surface-1: oklch(1 0 0);
-  --surface-2: oklch(0.97 0.003 130);
-  --surface-3: oklch(0.94 0.005 130);
+  --surface-2: oklch(0.975 0 0);
+  --surface-3: oklch(0.95 0 0);
 
-  --foreground: oklch(0.16 0 0);                 /* near black */
+  --foreground: oklch(0.22 0.005 260);                 /* near black */
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.16 0 0);
   --popover: oklch(1 0 0);
@@ -88,14 +88,14 @@
   --primary: oklch(0.78 0.24 152);               /* lime tuned for legibility on light */
   --primary-foreground: oklch(0.14 0 0);
 
-  --secondary: oklch(0.95 0.005 130);
+  --secondary: oklch(0.96 0 0);
   --secondary-foreground: oklch(0.16 0 0);
 
-  --muted: oklch(0.95 0.003 130);
-  --muted-foreground: oklch(0.50 0 0);
+  --muted: oklch(0.965 0 0);
+  --muted-foreground: oklch(0.52 0.005 260);
 
-  --accent: oklch(0.78 0.24 152);
-  --accent-foreground: oklch(0.14 0 0);
+  --accent: oklch(0.96 0 0);
+  --accent-foreground: oklch(0.22 0.005 260);
 
   --success: oklch(0.78 0.24 152);
   --success-foreground: oklch(0.14 0 0);
@@ -114,25 +114,25 @@
   --chart-4: oklch(0.78 0.16 80);
   --chart-5: oklch(0.5 0.03 130);
 
-  --sidebar: oklch(1 0 0 / 0.78);
+  --sidebar: oklch(0.975 0 0);
   --sidebar-foreground: oklch(0.16 0 0);
   --sidebar-primary: oklch(0.78 0.24 152);
   --sidebar-primary-foreground: oklch(0.14 0 0);
-  --sidebar-accent: oklch(0.95 0.003 130);
+  --sidebar-accent: oklch(0.93 0 0);
   --sidebar-accent-foreground: oklch(0.16 0 0);
   --sidebar-border: oklch(0.16 0 0 / 0.08);
   --sidebar-ring: oklch(0.78 0.24 152);
 
-  --gradient-primary: linear-gradient(135deg, oklch(0.85 0.25 152) 0%, oklch(0.70 0.22 148) 100%);
-  --gradient-accent: linear-gradient(135deg, oklch(0.85 0.25 152) 0%, oklch(0.65 0.18 145) 100%);
-  --gradient-surface: linear-gradient(180deg, oklch(1 0 0) 0%, oklch(0.97 0.003 130) 100%);
-  --gradient-glow: radial-gradient(circle at 50% 0%, oklch(0.85 0.26 128 / 0.18), transparent 60%);
-  --glass-bg: oklch(1 0 0 / 0.65);
+  --gradient-primary: linear-gradient(0deg, var(--primary), var(--primary));
+  --gradient-accent: linear-gradient(0deg, var(--primary), var(--primary));
+  --gradient-surface: linear-gradient(0deg, var(--card), var(--card));
+  --gradient-glow: none;
+  --glass-bg: oklch(1 0 0);
   --glass-border: oklch(0.16 0 0 / 0.06);
   --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 1px 3px 0 rgb(0 0 0 / 0.03);
   --shadow-elevated: 0 4px 16px -4px rgb(0 0 0 / 0.08), 0 12px 32px -12px rgb(0 0 0 / 0.1);
   --shadow-layered: 0 1px 1px rgb(0 0 0 / 0.04), 0 4px 8px -2px rgb(0 0 0 / 0.06), 0 16px 32px -8px rgb(0 0 0 / 0.1);
-  --shadow-glow: 0 0 0 1px oklch(0.78 0.25 128 / 0.25), 0 6px 24px -6px oklch(0.78 0.25 128 / 0.4);
+  --shadow-glow: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px -4px rgb(0 0 0 / 0.08);
 }
 
 .dark {
@@ -157,8 +157,8 @@
   --muted: oklch(0.16 0 0);
   --muted-foreground: oklch(0.74 0 0);           /* #B4B4B4 */
 
-  --accent: oklch(0.88 0.26 152);
-  --accent-foreground: oklch(0.06 0 0);
+  --accent: oklch(0.18 0 0);
+  --accent-foreground: oklch(1 0 0);
 
   --success: oklch(0.88 0.26 152);
   --success-foreground: oklch(0.06 0 0);
@@ -187,16 +187,16 @@
   --sidebar-border: oklch(1 0 0 / 0.12);
   --sidebar-ring: oklch(0.88 0.26 152);
 
-  --gradient-primary: linear-gradient(135deg, oklch(0.88 0.26 152) 0%, oklch(0.72 0.22 148) 100%);
-  --gradient-accent: linear-gradient(135deg, oklch(0.88 0.26 152) 0%, oklch(0.65 0.18 145) 100%);
+  --gradient-primary: linear-gradient(0deg, var(--primary), var(--primary));
+  --gradient-accent: linear-gradient(0deg, var(--primary), var(--primary));
   --gradient-surface: linear-gradient(180deg, oklch(0.14 0 0) 0%, oklch(0.08 0 0) 100%);
-  --gradient-glow: radial-gradient(circle at 50% 0%, oklch(0.93 0.27 128 / 0.18), transparent 60%);
+  --gradient-glow: none;
   --glass-bg: oklch(0.10 0 0 / 0.6);
   --glass-border: oklch(1 0 0 / 0.12);
   --shadow-card: 0 1px 0 0 oklch(1 0 0 / 0.06) inset, 0 8px 24px -12px oklch(0 0 0 / 0.7);
   --shadow-elevated: 0 1px 0 0 oklch(1 0 0 / 0.05) inset, 0 24px 48px -16px oklch(0 0 0 / 0.8);
   --shadow-layered: 0 1px 0 oklch(1 0 0 / 0.04) inset, 0 4px 12px -2px oklch(0 0 0 / 0.5), 0 24px 48px -16px oklch(0 0 0 / 0.7);
-  --shadow-glow: 0 0 0 1px oklch(0.93 0.27 128 / 0.35), 0 8px 32px -8px oklch(0.93 0.27 128 / 0.45);
+  --shadow-glow: 0 8px 24px -12px oklch(0 0 0 / 0.6);
 }
 
 @layer base {
@@ -262,32 +262,18 @@
       linear-gradient(to bottom, oklch(1 0 0 / 0.03) 1px, transparent 1px);
     background-size: 48px 48px;
   }
-  .text-gradient-primary {
-    background: var(--gradient-primary);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
+  .text-gradient-primary { color: var(--foreground); }
   .shadow-card { box-shadow: var(--shadow-card); }
   .shadow-elevated { box-shadow: var(--shadow-elevated); }
   .shadow-layered { box-shadow: var(--shadow-layered); }
   .shadow-glow { box-shadow: var(--shadow-glow); }
-  .text-gradient-accent {
-    background: var(--gradient-accent);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
+  .text-gradient-accent { color: var(--foreground); }
   .glass {
     background-color: var(--glass-bg);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
     border: 1px solid var(--glass-border);
   }
   .glass-strong {
     background-color: var(--glass-bg);
-    backdrop-filter: blur(28px) saturate(160%);
-    -webkit-backdrop-filter: blur(28px) saturate(160%);
     border: 1px solid var(--glass-border);
   }
   .font-display { font-family: var(--font-display); }
@@ -574,3 +560,9 @@
   transition: filter 0.2s ease;
 }
 
+
+/* Foco visível consistente */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
+
+/* Legibilidade: verde de destaque mais escuro quando usado como texto no tema claro */
+:root:not(.dark) .text-primary { color: oklch(0.52 0.17 150); }

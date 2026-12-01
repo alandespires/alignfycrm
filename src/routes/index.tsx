@@ -23,9 +23,10 @@ import { PrivacyToggle } from "@/components/privacy-toggle";
 import { useRealtimeSync } from "@/hooks/use-realtime";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ListSkeleton } from "@/components/skeletons";
+import { TodayPriorities } from "@/components/today-priorities";
 
 export const Route = createFileRoute("/")({
-  head: () => pageHead("Dashboard"),
+  head: () => pageHead("Início"),
   component: DashboardPage,
 });
 
@@ -182,8 +183,8 @@ export function DashboardPage() {
 
   return (
     <AppShell
-      title={`${greeting} 👋`}
-      subtitle="Aqui está o panorama da sua operação comercial hoje."
+      title={greeting}
+      subtitle={new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}
       action={
         <div className="flex flex-wrap gap-2">
           <PrivacyToggle hidden={hidden} onToggle={togglePrivacy} />
@@ -250,7 +251,7 @@ export function DashboardPage() {
           </div>
           <LeadFormDialog
             trigger={
-              <Button variant="unstyled" size="unstyled" className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-glow transition hover:brightness-110">
+              <Button variant="unstyled" size="unstyled" className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:brightness-95">
                 <Plus className="h-4 w-4" /> Novo lead
               </Button>
             }
@@ -258,6 +259,7 @@ export function DashboardPage() {
         </div>
       }
     >
+      <TodayPriorities />
       {visible.kpis && <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground"><span className={hidden ? "privacy-hidden" : undefined}>{leadsPeriodo.length} leads · {PERIODO_LABEL[periodo]}</span><span className={hidden ? "privacy-hidden" : undefined}>Recebido no mês <strong className="ml-1 text-success">{formatBRL(wonMonth)}</strong></span></div>}
 
       {/* Main grid */}
