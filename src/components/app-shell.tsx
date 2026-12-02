@@ -23,6 +23,7 @@ import { LaunchIcon } from "@/components/launch-icon";
 import { DesktopSidebar, useSidebarCollapsed } from "@/components/desktop-sidebar";
 import { ProductTour } from "@/components/product-tour";
 import { LeadFormDialog } from "@/components/lead-form-dialog";
+import { CreateMenu } from "@/components/create-menu";
 import { CrmMetrics } from "@/components/crm-metrics";
 import { useConsultorAccess } from "@/hooks/use-module-access";
 
@@ -256,7 +257,6 @@ export function AppShell({ children, title, subtitle, action }: {
   const isActive = (to: string) => to === "/" ? pathname === "/" : (pathname === to || pathname.startsWith(to + "/") || (to === "/pipeline" && pathname.startsWith("/oportunidades")));
   const isComercialActive = COMERCIAL_PATHS.some((p) => pathname.startsWith(p));
   const isOperacionalActive = OPERACIONAL_PATHS.some((p) => pathname.startsWith(p));
-  const showGlobalLeadAction = !["/", "/leads", "/pipeline"].includes(pathname);
 
 
   return (
@@ -295,16 +295,7 @@ export function AppShell({ children, title, subtitle, action }: {
 
           <div className="ml-auto flex items-center gap-1.5">
             <Button variant="ghost" size="icon" onClick={() => setSearchOpen(true)} aria-label="Buscar registros"><Search /></Button>
-            {showGlobalLeadAction && <LeadFormDialog trigger={(
-              <Button variant="unstyled" size="unstyled" aria-label="Novo lead" className="hidden h-10 items-center gap-2 rounded-2xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-glow transition hover:brightness-110 sm:inline-flex">
-                <Plus className="h-3.5 w-3.5" /> Novo lead
-              </Button>
-            )} />}
-            {showGlobalLeadAction && <LeadFormDialog trigger={(
-              <Button variant="unstyled" size="unstyled" aria-label="Novo lead" className="grid h-10 w-10 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-glow sm:hidden">
-                <Plus className="h-4 w-4" />
-              </Button>
-            )} />}
+            <CreateMenu />
             <Button variant="unstyled" size="unstyled"
               onClick={toggleTheme}
               aria-label="Alternar tema"

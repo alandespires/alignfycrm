@@ -2,13 +2,37 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  LayoutDashboard, ShoppingBag, Briefcase, Wallet, MoreHorizontal,
+  Home, Users, Kanban, ListChecks, BarChart3, Settings, Wallet, Briefcase, GraduationCap,
   Sparkles, ChevronDown, PanelLeftClose, PanelLeftOpen, LogOut, Shield,
 } from "@/components/ui/icons";
 import { LaunchIcon } from "@/components/launch-icon";
 
 type Item = { to: string; label: string; icon: any; availability?: string };
 type Group = { id: string; label: string; icon: any; items: Item[] };
+
+const SECTION_DEFS: { id: string; label: string; icon: any; paths: string[] }[] = [
+  { id: "clientes", label: "Clientes", icon: Users, paths: ["/leads", "/clientes", "/empresas", "/contatos", "/prospeccao", "/interacoes", "/clinicas"] },
+  { id: "oportunidades", label: "Oportunidades", icon: Kanban, paths: ["/pipeline", "/propostas", "/follow-up", "/automacao"] },
+  { id: "atividades", label: "Atividades", icon: ListChecks, paths: ["/tarefas", "/projetos", "/tickets", "/base-conhecimento", "/equipe"] },
+  { id: "resultados", label: "Resultados", icon: BarChart3, paths: ["/relatorios", "/financeiro", "/metas", "/campanhas", "/insights"] },
+];
+
+/** Regroups the shell's (already permission-filtered) items into the six-area navigation. */
+function buildSections(groups: Group[], pathname: string) {
+  const items = groups.flatMap((g) => g.items);
+  const by = (paths: string[]) => paths.map((p) => p === "/financeiro" ? { to: p, label: "Financeiro", icon: Wallet } : items.find((i) => i.to === p)).filter(Boolean) as Item[];
+  const out: { id: string; label: string; icon: any; groups: Group[]; active: boolean }[] = SECTION_DEFS.map((d) => ({
+    id: d.id, label: d.label, icon: d.icon, groups: [{ id: d.id, label: d.label, icon: d.icon, items: by(d.paths) }],
+    active: d.paths.some((p) => pathname.startsWith(p)) || (d.id === "oportunidades" && pathname.startsWith("/oportunidades")),
+  }));
+  for (const g of groups) {
+    if (g.id === "consultor" || g.id === "escolar") {
+      out.push({ id: g.id, label: g.id === "consultor" ? "Consultor" : "Escolar", icon: g.id === "consultor" ? Briefcase : GraduationCap,
+        groups: [g], active: g.items.some((i) => pathname.startsWith(i.to)) });
+    }
+  }
+  return out.filter((s) => s.groups.some((g) => g.items.length));
+}
 
 const KEY = "align.sidebar.collapsed";
 const OPEN_KEY = "align.sidebar.sections";
@@ -40,13 +64,10 @@ export function DesktopSidebar({
     try { setOpen(JSON.parse(localStorage.getItem(OPEN_KEY) || "{}")); } catch { /* ignore */ }
   }, []);
   // auto-open the section containing the current page
+  const activeSection = buildSections([...comercial, ...operacional, ...mais], pathname).find((s) => s.active)?.id;
   useEffect(() => {
-    setOpen((o) => ({
-      ...o,
-      ...(active.comercial ? { comercial: true } : {}),
-      ...(active.operacional ? { operacional: true } : {}),
-    }));
-  }, [active.comercial, active.operacional]);
+    if (activeSection) setOpen((o) => ({ ...o, [activeSection]: true }));
+  }, [activeSection]);
 
   const toggle = (id: string) => {
     if (collapsed) { onToggle(false); setOpen((o) => ({ ...o, [id]: true })); return; }
@@ -57,6 +78,7 @@ export function DesktopSidebar({
     });
   };
 
+  const sections = buildSections([...comercial, ...operacional, ...mais], pathname);
   const isActive = (to: string) => to === "/" ? pathname === "/" : (pathname === to || pathname.startsWith(to + "/") || (to === "/pipeline" && pathname.startsWith("/oportunidades")));
 
   return (
@@ -78,24 +100,25 @@ export function DesktopSidebar({
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto p-3 [scrollbar-width:thin]">
-        <NavLink to="/" label="Dashboard" icon={LayoutDashboard} active={active.home} collapsed={collapsed} />
-        <Section id="comercial" label="Comercial" icon={ShoppingBag} groups={comercial} open={!!open.comercial} active={active.comercial} collapsed={collapsed} onToggle={toggle} isActive={isActive} />
-        <Section id="operacional" label="Operacional" icon={Briefcase} groups={operacional} open={!!open.operacional} active={active.operacional} collapsed={collapsed} onToggle={toggle} isActive={isActive} badge={operacionalBadge} />
-        <NavLink to="/financeiro" label="Financeiro" icon={Wallet} active={active.financeiro} collapsed={collapsed} />
-        <Section id="mais" label="Mais" icon={MoreHorizontal} groups={mais} open={!!open.mais} active={false} collapsed={collapsed} onToggle={toggle} isActive={isActive}
-          footer={
-            <div className="mt-2 space-y-1 border-t border-border pt-2">
-              {isSuperAdmin && (
-                <Link to="/super-admin" className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-primary hover:bg-primary/10">
-                  <Shield className="h-4 w-4" /> Super Admin
-                </Link>
-              )}
-              <Button variant="unstyled" size="unstyled" onClick={onSignOut} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground">
-                <LogOut className="h-4 w-4" /> Sair
-              </Button>
-            </div>
-          }
-        />
+        <NavLink to="/" label="Início" icon={Home} active={active.home} collapsed={collapsed} />
+        {sections.map((sec) => (
+          <Section key={sec.id} id={sec.id} label={sec.label} icon={sec.icon} groups={sec.groups}
+            open={!!open[sec.id]} active={sec.active} collapsed={collapsed} onToggle={toggle} isActive={isActive}
+            badge={sec.id === "atividades" ? operacionalBadge : undefined} />
+        ))}
+        <NavLink to="/configuracoes" label="Configurações" icon={Settings} active={isActive("/configuracoes")} collapsed={collapsed} />
+        {!collapsed && (
+          <div className="mt-2 space-y-1 border-t border-border pt-2">
+            {isSuperAdmin && (
+              <Link to="/super-admin" className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-primary hover:bg-primary/10">
+                <Shield className="h-4 w-4" /> Super Admin
+              </Link>
+            )}
+            <Button variant="unstyled" size="unstyled" onClick={onSignOut} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground">
+              <LogOut className="h-4 w-4" /> Sair
+            </Button>
+          </div>
+        )}
       </nav>
 
       <div className="border-t border-border p-3">

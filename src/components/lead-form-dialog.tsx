@@ -12,8 +12,10 @@ const STATUS_OPTIONS: { v: LeadStatus; l: string }[] = [
   { v: "negociacao", l: "Negociação" },
 ];
 
-export function LeadFormDialog({ defaultStatus = "novo", trigger }: { defaultStatus?: LeadStatus; trigger?: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+export function LeadFormDialog({ defaultStatus = "novo", trigger, open: openProp, onOpenChange }: { defaultStatus?: LeadStatus; trigger?: React.ReactNode; open?: boolean; onOpenChange?: (v: boolean) => void }) {
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = (v: boolean) => { setOpenState(v); onOpenChange?.(v); };
   const [nome, setNome] = useState("");
   const [empresa, setEmpresa] = useState("");
   const [email, setEmail] = useState("");
