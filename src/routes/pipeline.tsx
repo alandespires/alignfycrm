@@ -79,23 +79,14 @@ function LeadCard({ lead, dragging, compact = false }: { lead: LeadRow; dragging
   const isScoring = score.isPending && score.variables === lead.id;
   return (
     <div className={[
-      "group cursor-grab rounded-xl border border-border bg-surface-2 p-3.5 shadow-card transition active:cursor-grabbing",
+      "group cursor-grab rounded-xl border border-border bg-surface-2 p-3 shadow-none transition active:cursor-grabbing",
       dragging ? "opacity-40" : "hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elevated",
     ].join(" ")}>
       <div className="mb-2 flex items-start justify-between gap-2">
-        <h4 className="text-sm font-semibold leading-snug">{lead.empresa || lead.nome}</h4>
+        <h4 className="min-w-0 truncate text-sm font-semibold leading-snug">{lead.empresa || lead.nome}</h4>
         <ScoreBadge score={lead.ai_score ?? 0} />
       </div>
-      {!compact && <p className="text-xs text-muted-foreground">{lead.nome}{lead.interesse ? ` · ${lead.interesse}` : ""}</p>}
-
-      {!compact && lead.ai_sugestao && (
-        <div className="mt-2 rounded-md border border-primary/20 bg-primary/5 px-2 py-1.5">
-          <div className="flex items-center gap-1 text-[9px] font-semibold uppercase tracking-wider text-primary">
-            <Sparkles className="h-2.5 w-2.5" /> Próxima ação
-          </div>
-          <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-foreground/90">{lead.ai_sugestao}</p>
-        </div>
-      )}
+      {!compact && <p className="truncate text-xs text-muted-foreground">{lead.empresa ? lead.nome : lead.interesse}</p>}
 
       <StageSignals lead={lead} />
       <div className="mt-3 flex items-center justify-between">
@@ -113,18 +104,11 @@ function LeadCard({ lead, dragging, compact = false }: { lead: LeadRow; dragging
           >
             {isScoring ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
           </Button>
-          <div className="grid h-6 w-6 place-items-center rounded-md bg-gradient-to-br from-primary/80 to-[oklch(0.55_0.16_35)] text-[10px] font-bold text-primary-foreground">
+          <div className="grid h-6 w-6 place-items-center rounded-md bg-muted text-[10px] font-bold text-muted-foreground">
             {initialsOf(lead.nome)}
           </div>
         </div>
       </div>
-      {lead.tags && lead.tags.length > 0 && (
-        <div className="mt-2.5 flex flex-wrap gap-1">
-          {lead.tags.map((t) => (
-            <span key={t} className="rounded-md bg-surface-3 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{t}</span>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

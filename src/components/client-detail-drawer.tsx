@@ -90,7 +90,7 @@ export function ClientDetailDrawer({ client, onClose }: { client: ClientRow | nu
           <div className="flex flex-wrap gap-2">
             {client.email && (
               <a href={`mailto:${client.email}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface-2 px-3 text-xs hover:border-primary/40 hover:text-primary">
-                <Mail className="h-3.5 w-3.5" /> {client.email}
+                <Mail className="h-3.5 w-3.5 shrink-0" /> <span className="max-w-[180px] truncate">{client.email}</span>
               </a>
             )}
             {client.whatsapp && (
@@ -100,6 +100,19 @@ export function ClientDetailDrawer({ client, onClose }: { client: ClientRow | nu
             )}
           </div>
         )}
+
+        <div className="grid grid-cols-3 gap-2">
+          {[
+            { l: "Contrato", v: client.contrato_valor && Number(client.contrato_valor) > 0 ? formatBRL(Number(client.contrato_valor)) : "—" },
+            { l: "Fechado", v: formatBRL(totalConvertido) },
+            { l: "Negócios", v: String(deals.length) },
+          ].map((k) => (
+            <div key={k.l} className="min-w-0 rounded-lg border border-border bg-surface-2 px-3 py-2">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{k.l}</div>
+              <div className="truncate text-sm font-semibold tabular-nums">{k.v}</div>
+            </div>
+          ))}
+        </div>
 
         <AlignPanelSection title="Operacional">
           <ClientQuickActions client={client} />

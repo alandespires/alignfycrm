@@ -122,15 +122,15 @@ export function LeadDetailDrawer({ lead, onClose, startConverting = false }: { l
       >
         <div className="space-y-6">
           {/* Contato rápido */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-primary to-[oklch(0.55_0.16_35)] text-sm font-bold text-primary-foreground">
+          <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center [&>a]:justify-center">
+            <div className="col-span-3 flex min-w-0 items-center gap-2 sm:col-span-1"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-sm font-bold text-foreground">
               {lead.nome.split(" ").map((s) => s[0]).slice(0, 2).join("").toUpperCase()}
             </div>
             {lead.empresa && (
-              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                <Building2 className="h-3 w-3" /> {lead.empresa}
+              <span className="inline-flex min-w-0 items-center gap-1 truncate text-xs text-muted-foreground">
+                <Building2 className="h-3 w-3 shrink-0" /> {lead.empresa}
               </span>
-            )}
+            )}</div>
             {lead.email && (
               <a href={`mailto:${lead.email}`} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-surface-2 px-2.5 text-xs hover:border-primary/40 hover:text-primary">
                 <Mail className="h-3 w-3" /> Email
@@ -155,55 +155,7 @@ export function LeadDetailDrawer({ lead, onClose, startConverting = false }: { l
           <ForecastField lead={lead} />
 
 
-          {lead.whatsapp && (
-            <AlignPanelSection title="Consentimento de WhatsApp" icon={MessageSquare}>
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-2 p-3">
-                <div>
-                  <div className="text-xs font-semibold">{lead.whatsapp_consent_status === "granted" ? "Consentimento registrado" : lead.whatsapp_consent_status === "revoked" ? "Contato bloqueado pelo lead" : "Consentimento não registrado"}</div>
-                  <div className="mt-0.5 text-[11px] text-muted-foreground">{lead.whatsapp_consent_source ? `Origem: ${lead.whatsapp_consent_source}` : "É obrigatório registrar a origem antes do primeiro contato."}</div>
-                </div>
-                {lead.whatsapp_consent_status === "granted" ? (
-                  <Button variant="unstyled" size="unstyled" type="button" disabled={consentMutation.isPending} onClick={() => consentMutation.mutate({ id: lead.id, status: "revoked" })} className="rounded-lg border border-destructive/30 px-3 py-2 text-xs text-destructive">Registrar opt-out</Button>
-                ) : (
-                  <Button variant="unstyled" size="unstyled" type="button" disabled={consentMutation.isPending} onClick={() => {
-                    const source = window.prompt("Informe a origem do consentimento (ex.: formulário do site, contrato, solicitação do cliente):");
-                    if (source?.trim()) consentMutation.mutate({ id: lead.id, status: "granted", source });
-                  }} className="rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary">Registrar consentimento</Button>
-                )}
-              </div>
-            </AlignPanelSection>
-          )}
 
-          <AlignPanelSection title="Análise IA" icon={Sparkles}>
-            {lead.ai_score || lead.ai_resumo || lead.ai_sugestao ? (
-              <div className="space-y-3">
-                {lead.ai_score != null && lead.ai_score > 0 && (
-                  <div className="flex items-center gap-3 rounded-lg border border-border bg-surface-2 p-3">
-                    <div className={`grid h-12 w-12 place-items-center rounded-lg text-base font-bold tabular-nums ${
-                      lead.ai_score >= 80 ? "bg-success/15 text-success" : lead.ai_score >= 50 ? "bg-warning/15 text-warning" : "bg-surface-3 text-muted-foreground"
-                    }`}>{lead.ai_score}</div>
-                    <div className="text-xs text-muted-foreground">Score de fechamento (0–100)</div>
-                  </div>
-                )}
-                {lead.ai_resumo && (
-                  <div className="rounded-lg border border-border bg-surface-2 p-3">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Resumo</div>
-                    <p className="mt-1 text-sm leading-relaxed">{lead.ai_resumo}</p>
-                  </div>
-                )}
-                {lead.ai_sugestao && (
-                  <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-primary">Próxima ação sugerida</div>
-                    <p className="mt-1 text-sm leading-relaxed">{lead.ai_sugestao}</p>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="rounded-lg border border-dashed border-border bg-surface-2/40 p-6 text-center text-xs text-muted-foreground">
-                Clique em "IA" para gerar score, resumo e próxima ação.
-              </div>
-            )}
-          </AlignPanelSection>
 
           <EntityProposals leadId={lead.id} />
 
@@ -266,6 +218,54 @@ export function LeadDetailDrawer({ lead, onClose, startConverting = false }: { l
               {acts.length === 0 && <li className="text-xs text-muted-foreground">Sem atividades ainda.</li>}
             </ol>
           </AlignPanelSection>
+          <AlignPanelSection title="Análise IA" icon={Sparkles}>
+            {lead.ai_score || lead.ai_resumo || lead.ai_sugestao ? (
+              <div className="space-y-3">
+                {lead.ai_score != null && lead.ai_score > 0 && (
+                  <div className="flex items-center gap-3 rounded-lg border border-border bg-surface-2 p-3">
+                    <div className={`grid h-12 w-12 place-items-center rounded-lg text-base font-bold tabular-nums ${
+                      lead.ai_score >= 80 ? "bg-success/15 text-success" : lead.ai_score >= 50 ? "bg-warning/15 text-warning" : "bg-surface-3 text-muted-foreground"
+                    }`}>{lead.ai_score}</div>
+                    <div className="text-xs text-muted-foreground">Score de fechamento (0–100)</div>
+                  </div>
+                )}
+                {lead.ai_resumo && (
+                  <div className="rounded-lg border border-border bg-surface-2 p-3">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Resumo</div>
+                    <p className="mt-1 text-sm leading-relaxed">{lead.ai_resumo}</p>
+                  </div>
+                )}
+                {lead.ai_sugestao && (
+                  <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-primary">Próxima ação sugerida</div>
+                    <p className="mt-1 text-sm leading-relaxed">{lead.ai_sugestao}</p>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="rounded-lg border border-dashed border-border bg-surface-2/40 p-6 text-center text-xs text-muted-foreground">
+                Clique em "IA" para gerar score, resumo e próxima ação.
+              </div>
+            )}
+          </AlignPanelSection>
+          {lead.whatsapp && (
+            <AlignPanelSection title="Consentimento de WhatsApp" icon={MessageSquare}>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-2 p-3">
+                <div>
+                  <div className="text-xs font-semibold">{lead.whatsapp_consent_status === "granted" ? "Consentimento registrado" : lead.whatsapp_consent_status === "revoked" ? "Contato bloqueado pelo lead" : "Consentimento não registrado"}</div>
+                  <div className="mt-0.5 text-[11px] text-muted-foreground">{lead.whatsapp_consent_source ? `Origem: ${lead.whatsapp_consent_source}` : "É obrigatório registrar a origem antes do primeiro contato."}</div>
+                </div>
+                {lead.whatsapp_consent_status === "granted" ? (
+                  <Button variant="unstyled" size="unstyled" type="button" disabled={consentMutation.isPending} onClick={() => consentMutation.mutate({ id: lead.id, status: "revoked" })} className="rounded-lg border border-destructive/30 px-3 py-2 text-xs text-destructive">Registrar opt-out</Button>
+                ) : (
+                  <Button variant="unstyled" size="unstyled" type="button" disabled={consentMutation.isPending} onClick={() => {
+                    const source = window.prompt("Informe a origem do consentimento (ex.: formulário do site, contrato, solicitação do cliente):");
+                    if (source?.trim()) consentMutation.mutate({ id: lead.id, status: "granted", source });
+                  }} className="rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary">Registrar consentimento</Button>
+                )}
+              </div>
+            </AlignPanelSection>
+          )}
         </div>
       </AlignPanel>
 
