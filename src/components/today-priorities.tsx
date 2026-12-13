@@ -30,10 +30,15 @@ export function TodayPriorities() {
   const active = items.filter((i) => i.count > 0);
 
   return (
-    <section aria-labelledby="prio-title" className="mb-6 rounded-xl border border-border bg-card p-4 shadow-card">
-      <h2 id="prio-title" className="mb-3 text-sm font-semibold">Prioridades de hoje</h2>
+    <section id="prioridades" aria-labelledby="prio-title" className="liquid-glass scroll-mt-24 rounded-[28px] p-5 md:p-6">
+      <div className="mb-4 flex items-baseline justify-between gap-3">
+        <h2 id="prio-title" className="font-display text-lg font-semibold tracking-tight">Prioridades de hoje</h2>
+        {!loading && !failed && active.length > 0 && (
+          <span className="text-xs text-muted-foreground">{active.length} {active.length === 1 ? "ponto de atenção" : "pontos de atenção"}</span>
+        )}
+      </div>
       {loading ? (
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-12" />)}</div>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 rounded-2xl" />)}</div>
       ) : failed ? (
         <p className="text-sm text-destructive">Não foi possível carregar as prioridades. Recarregue a página.</p>
       ) : active.length === 0 ? (
@@ -42,10 +47,10 @@ export function TodayPriorities() {
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {active.map(({ key, label, count, to, icon: Icon, tone }) => (
             <li key={key}>
-              <Link to={to} className="flex items-center gap-3 rounded-lg border border-border bg-surface-1 px-3 py-2.5 transition hover:bg-muted">
+              <Link to={to} className="liquid-well liquid-well-hover grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl px-4 py-3">
+                <span className="font-display text-2xl font-semibold tabular-nums leading-none">{count}</span>
+                <span className="min-w-0 text-sm leading-snug text-muted-foreground">{label}</span>
                 <Icon className={`h-4 w-4 shrink-0 ${tone === "danger" ? "text-destructive" : tone === "warn" ? "text-warning" : "text-muted-foreground"}`} aria-hidden="true" />
-                <span className="flex-1 text-sm">{label}</span>
-                <span className="text-sm font-semibold tabular-nums">{count}</span>
               </Link>
             </li>
           ))}

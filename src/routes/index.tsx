@@ -1,13 +1,14 @@
 import { pageHead } from "@/lib/page-head";
 import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { AppShell, StatusPill } from "@/components/app-shell";
+import { useState, type ReactNode } from "react";
+import { AppShell } from "@/components/app-shell";
 import { LeadFormDialog } from "@/components/lead-form-dialog";
 import {
-  ArrowUpRight, TrendingUp, TrendingDown, Users, Target, DollarSign,
+  TrendingUp, Target, DollarSign,
   CheckCircle2, Sparkles, Plus, ArrowRight, Phone, Mail, Zap, ChevronDown, LayoutGrid,
 } from "@/components/ui/icons";
+import { LaunchIcon } from "@/components/launch-icon";
 import { useDashboardWidgets, WIDGET_LABELS, type WidgetId } from "@/hooks/use-dashboard-widgets";
 import {
   AreaChart, Area, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid,
@@ -30,52 +31,38 @@ export const Route = createFileRoute("/")({
   component: DashboardPage,
 });
 
-const STAGES: { id: LeadStatus; label: string; color: string }[] = [
-  { id: "novo", label: "Novo Lead", color: "oklch(0.65 0.02 250)" },
-  { id: "contato_inicial", label: "Contato Inicial", color: "oklch(0.7 0.12 220)" },
-  { id: "qualificacao", label: "Qualificação", color: "oklch(0.72 0.14 180)" },
-  { id: "proposta", label: "Proposta", color: "oklch(0.78 0.16 80)" },
-  { id: "negociacao", label: "Negociação", color: "oklch(0.685 0.175 45)" },
-  { id: "fechado", label: "Fechado", color: "oklch(0.72 0.21 142)" },
-  { id: "perdido", label: "Perdido", color: "oklch(0.55 0.18 25)" },
+const STAGES: { id: LeadStatus; label: string }[] = [
+  { id: "novo", label: "Novo Lead" },
+  { id: "contato_inicial", label: "Contato Inicial" },
+  { id: "qualificacao", label: "Qualificação" },
+  { id: "proposta", label: "Proposta" },
+  { id: "negociacao", label: "Negociação" },
+  { id: "fechado", label: "Fechado" },
+  { id: "perdido", label: "Perdido" },
 ];
 
-function KpiCard({ label, value, delta, trend, icon: Icon, accent, loading }: {
-  label: string; value: string; delta?: string; trend?: "up" | "down"; icon: any; accent?: boolean; loading?: boolean;
-}) {
+/** Cor da barra do funil: neutra por padrão, verde só no ganho, vermelho suave na perda. */
+function stageFill(id: LeadStatus) {
+  if (id === "fechado") return "var(--primary)";
+  if (id === "perdido") return "color-mix(in oklab, var(--destructive) 45%, transparent)";
+  return "color-mix(in oklab, var(--foreground) 16%, transparent)";
+}
+
+const CAPSULE_ITEM = "inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm text-muted-foreground transition-colors hover:bg-[var(--lg-well-hover)] hover:text-foreground";
+const MENU = "absolute top-11 z-20 overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-elevated";
+
+function GlassCard({ id, className = "", children }: { id?: string; className?: string; children: ReactNode }) {
+  return <section id={id} className={`liquid-glass scroll-mt-24 rounded-[28px] ${className}`}>{children}</section>;
+}
+
+function CardHead({ title, hint, right }: { title: string; hint?: string; right?: ReactNode }) {
   return (
-    <div className={[
-      "group relative overflow-hidden rounded-2xl border border-border p-5 shadow-card transition hover:border-primary/40",
-      accent ? "bg-gradient-to-br from-surface-2 to-surface-1" : "bg-surface-2",
-    ].join(" ")}>
-      <div className="flex items-start justify-between">
-        <div className={[
-          "grid h-9 w-9 place-items-center rounded-lg",
-          accent ? "bg-primary/15 text-primary" : "bg-surface-3 text-muted-foreground",
-        ].join(" ")}>
-          <Icon className="h-4 w-4" />
-        </div>
-        <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 px-5 pt-5 md:px-6 md:pt-6">
+      <div className="min-w-0">
+        <h2 className="truncate font-display text-lg font-semibold tracking-tight">{title}</h2>
+        {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
       </div>
-      <div className="mt-5 text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className="mt-1 flex items-baseline gap-2">
-        {loading ? (
-          <Skeleton className="h-7 w-24" />
-        ) : (
-          <>
-            <span className="text-2xl font-semibold tracking-tight">{value}</span>
-            {delta && trend && (
-              <span className={[
-                "inline-flex items-center gap-0.5 text-[11px] font-semibold",
-                trend === "up" ? "text-success" : "text-destructive",
-              ].join(" ")}>
-                {trend === "up" ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-                {delta}
-              </span>
-            )}
-          </>
-        )}
-      </div>
+      {right && <div className="shrink-0">{right}</div>}
     </div>
   );
 }
@@ -181,30 +168,43 @@ export function DashboardPage() {
   const hour = new Date().getHours();
   const greeting = hour < 5 ? "Boa madrugada" : hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
 
+  const sections: { id: string; label: string; icon: any; count?: number; show: boolean }[] = [
+    { id: "prioridades", label: "Prioridades", icon: Target, show: true },
+    { id: "receita", label: "Receita", icon: DollarSign, show: visible.receita },
+    { id: "launch", label: "Launch", icon: Sparkles, count: topInsights.length, show: visible.insights },
+    { id: "funil", label: "Funil", icon: TrendingUp, count: oportunidadesAbertas, show: visible.pipeline },
+    { id: "atividade", label: "Atividade", icon: Zap, show: visible.atividade },
+  ];
+  const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
   return (
     <AppShell
       title={greeting}
       subtitle={new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}
       action={
-        <div className="flex flex-wrap gap-2">
-          <PrivacyToggle hidden={hidden} onToggle={togglePrivacy} />
+        <div className="liquid-glass relative z-30 inline-flex items-center gap-0.5 rounded-full p-1">
+          <PrivacyToggle
+            hidden={hidden}
+            onToggle={togglePrivacy}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[var(--lg-well-hover)] hover:text-foreground"
+          />
           <div className="relative">
             <Button variant="unstyled" size="unstyled"
-              onClick={() => setWidgetsOpen((v) => !v)}
-              className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-surface-1 px-3 text-sm text-muted-foreground hover:text-foreground"
-              title="Personalizar widgets"
+              onClick={() => { setWidgetsOpen((v) => !v); setPeriodoOpen(false); }}
+              className={CAPSULE_ITEM}
+              title="Personalizar"
+              aria-label="Personalizar"
+              aria-expanded={widgetsOpen}
             >
-              <LayoutGrid className="h-3.5 w-3.5" /> Personalizar
+              <LayoutGrid className="h-4 w-4" /> <span className="hidden sm:inline">Personalizar</span>
             </Button>
             {widgetsOpen && (
               <>
                 <div className="fixed inset-0 z-10" onClick={() => setWidgetsOpen(false)} />
-                <div className="absolute right-0 top-11 z-20 w-64 overflow-hidden rounded-lg border border-border bg-surface-2 shadow-elevated">
-                  <div className="border-b border-border px-3 py-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                    Widgets visíveis
-                  </div>
+                <div className={`${MENU} left-0 w-64 sm:left-auto sm:right-0`}>
+                  <div className="px-4 pb-1 pt-3 text-xs text-muted-foreground">Mostrar no Início</div>
                   {(Object.keys(WIDGET_LABELS) as WidgetId[]).map((id) => (
-                    <label key={id} className="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm transition hover:bg-surface-3">
+                    <label key={id} className="flex cursor-pointer items-center justify-between gap-2 px-4 py-2 text-sm transition hover:bg-muted">
                       <span>{WIDGET_LABELS[id]}</span>
                       <input
                         type="checkbox"
@@ -216,7 +216,7 @@ export function DashboardPage() {
                   ))}
                   <Button variant="unstyled" size="unstyled"
                     onClick={() => { reset(); setWidgetsOpen(false); }}
-                    className="w-full border-t border-border px-3 py-2 text-left text-xs text-muted-foreground transition hover:bg-surface-3 hover:text-foreground"
+                    className="w-full border-t border-border px-4 py-2.5 text-left text-xs text-muted-foreground transition hover:bg-muted hover:text-foreground"
                   >
                     Restaurar padrão
                   </Button>
@@ -226,20 +226,21 @@ export function DashboardPage() {
           </div>
           <div className="relative">
             <Button variant="unstyled" size="unstyled"
-              onClick={() => setPeriodoOpen((v) => !v)}
-              className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-surface-1 px-3 text-sm text-muted-foreground hover:text-foreground"
+              onClick={() => { setPeriodoOpen((v) => !v); setWidgetsOpen(false); }}
+              className={CAPSULE_ITEM}
+              aria-expanded={periodoOpen}
             >
               {PERIODO_LABEL[periodo]} <ChevronDown className="h-3.5 w-3.5" />
             </Button>
             {periodoOpen && (
               <>
                 <div className="fixed inset-0 z-10" onClick={() => setPeriodoOpen(false)} />
-                <div className="absolute right-0 top-11 z-20 w-44 overflow-hidden rounded-lg border border-border bg-surface-2 shadow-elevated">
+                <div className={`${MENU} right-0 w-44 py-1`}>
                   {(Object.keys(PERIODO_LABEL) as Periodo[]).map((p) => (
                     <Button variant="unstyled" size="unstyled"
                       key={p}
                       onClick={() => { setPeriodo(p); setPeriodoOpen(false); }}
-                      className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm transition hover:bg-surface-3 ${periodo === p ? "text-primary" : "text-foreground"}`}
+                      className={`flex w-full items-center justify-between px-4 py-2 text-left text-sm transition hover:bg-muted ${periodo === p ? "font-semibold text-foreground" : "text-muted-foreground"}`}
                     >
                       {PERIODO_LABEL[p]}
                       {periodo === p && <span className="h-1.5 w-1.5 rounded-full bg-primary" />}
@@ -251,7 +252,7 @@ export function DashboardPage() {
           </div>
           <LeadFormDialog
             trigger={
-              <Button variant="unstyled" size="unstyled" className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:brightness-95">
+              <Button variant="unstyled" size="unstyled" className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:brightness-95">
                 <Plus className="h-4 w-4" /> Novo lead
               </Button>
             }
@@ -259,196 +260,199 @@ export function DashboardPage() {
         </div>
       }
     >
-      <TodayPriorities />
-      {visible.kpis && <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground"><span className={hidden ? "privacy-hidden" : undefined}>{leadsPeriodo.length} leads · {PERIODO_LABEL[periodo]}</span><span className={hidden ? "privacy-hidden" : undefined}>Recebido no mês <strong className="ml-1 text-success">{formatBRL(wonMonth)}</strong></span></div>}
+      <div className="relative isolate">
+        {/* Luz ambiente atrás do vidro */}
+        <div aria-hidden="true" className="liquid-aurora pointer-events-none absolute inset-0 -z-10" />
 
-      {/* Main grid */}
-      {(visible.receita || visible.insights) && (
-      <div className="mt-5 grid gap-5 xl:grid-cols-3">
-        {/* Receita */}
-        {visible.receita && (
-        <div className="overflow-hidden rounded-2xl border border-border bg-surface-2 shadow-card xl:col-span-2">
-          <div className="flex items-center justify-between border-b border-border px-6 py-4">
-            <div>
-              <h3 className="text-base font-semibold">Receita</h3>
-              <p className="text-xs text-muted-foreground">Previsto vs. fechado nos últimos 7 meses</p>
+        {/* Atalhos de seção */}
+        <nav aria-label="Seções do Início" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          {sections.filter((s) => s.show).map(({ id, label, icon: Icon, count }) => (
+            <Button key={id} variant="unstyled" size="unstyled" onClick={() => goTo(id)}
+              className="liquid-glass inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium text-foreground transition-transform hover:-translate-y-px">
+              <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              {label}
+              {count != null && count > 0 && (
+                <span className={"rounded-full bg-foreground px-1.5 py-px text-[11px] font-semibold tabular-nums text-background" + (hidden ? " privacy-hidden" : "")}>{count}</span>
+              )}
+            </Button>
+          ))}
+        </nav>
+
+        {/* Um número só, grande */}
+        {visible.kpis && (
+          <div className="px-1 pb-8 pt-10 md:pb-10 md:pt-14">
+            <div className="text-sm text-muted-foreground">Recebido neste mês</div>
+            <div className="mt-2 break-words font-display text-5xl font-semibold leading-none tracking-tight tabular-nums md:text-7xl">
+              {isLoading ? <Skeleton className="h-14 w-64 rounded-2xl md:h-[72px]" /> : formatBRL(wonMonth)}
             </div>
-            <div className="flex items-center gap-3 text-xs">
-              <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="h-2 w-2 rounded-full bg-primary" />Previsto</span>
-              <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="h-2 w-2 rounded-full bg-success" />Fechado</span>
-            </div>
+            <p className="mt-4 text-sm text-muted-foreground">
+              <span className={hidden ? "privacy-hidden" : undefined}>
+                <strong className="font-semibold text-foreground">{leadsPeriodo.length}</strong> {leadsPeriodo.length === 1 ? "lead novo" : "leads novos"} · {PERIODO_LABEL[periodo].toLowerCase()}
+              </span>
+              <span className="mx-2">·</span>
+              <span><strong className="font-semibold text-foreground">{formatBRL(totalPipeline)}</strong> em aberto no funil</span>
+            </p>
           </div>
-          <div className={"h-72 px-2 py-4" + (hidden ? " privacy-hidden" : "")}>
-            {revenue.isLoading ? (
-              <Skeleton className="h-full w-full rounded-lg" />
-            ) : revenueHasData ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={revenue.data ?? []} margin={{ top: 10, right: 24, left: 0, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="oklch(0.685 0.175 45)" stopOpacity={0.4} />
-                      <stop offset="100%" stopColor="oklch(0.685 0.175 45)" stopOpacity={0} />
-                    </linearGradient>
-                    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="oklch(0.72 0.21 142)" stopOpacity={0.35} />
-                      <stop offset="100%" stopColor="oklch(0.72 0.21 142)" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="oklch(1 0 0 / 0.05)" />
-                  <XAxis dataKey="month" stroke="oklch(0.65 0 0)" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis stroke="oklch(0.55 0 0)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}k`} />
-                  <Tooltip
-                    contentStyle={{ background: "oklch(0.18 0 0)", border: "1px solid oklch(0.27 0 0)", borderRadius: 12, fontSize: 12 }}
-                    labelStyle={{ color: "oklch(0.985 0 0)" }}
-                    formatter={(v: number) => `R$ ${v}k`}
-                  />
-                  <Area type="monotone" dataKey="previsto" stroke="oklch(0.685 0.175 45)" strokeWidth={2.5} fill="url(#g1)" />
-                  <Area type="monotone" dataKey="fechado" stroke="oklch(0.72 0.21 142)" strokeWidth={2.5} fill="url(#g2)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="grid h-full place-items-center px-6 text-center">
-                <div>
-                  <DollarSign className="mx-auto h-9 w-9 text-primary" aria-hidden="true" />
-                  <div className="mt-3 text-sm font-semibold">Ainda não há receita para comparar</div>
-                  <p className="mt-1 text-xs text-muted-foreground">Adicione valores aos leads e registre recebimentos para acompanhar previsto e fechado.</p>
-                  <Link to="/pipeline" className="mt-4 inline-flex rounded-lg border border-border bg-surface-1 px-3 py-2 text-xs font-semibold text-primary">Abrir pipeline</Link>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
         )}
 
-        {/* IA Insights */}
-        {visible.insights && (
-        <div className="overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-surface-2 to-surface-1 shadow-card">
-          <div className="flex items-center justify-between border-b border-border px-6 py-4">
-            <div className="flex items-center gap-2">
-              <div className="grid h-7 w-7 place-items-center rounded-lg bg-primary/15 text-primary">
-                <Sparkles className="h-3.5 w-3.5" />
-              </div>
-              <h3 className="text-base font-semibold">IA Insights</h3>
-            </div>
-            <Link to="/insights" className="text-xs text-muted-foreground hover:text-primary">Ver tudo</Link>
-          </div>
-          <div className="space-y-2 p-4">
-            {insights.isLoading ? (
-              <div className="space-y-2">
-                {[0,1,2].map((i) => (
-                  <div key={i} className="rounded-xl border border-border bg-surface-2 p-4">
-                    <div className="mb-2 flex items-center justify-between">
-                      <Skeleton className="h-5 w-20 rounded-full" />
-                      <Skeleton className="h-3 w-3" />
+        <div className={visible.kpis ? "" : "mt-6"}>
+          <TodayPriorities />
+        </div>
+
+        {(visible.receita || visible.insights) && (
+          <div className="mt-5 grid gap-5 xl:grid-cols-3">
+            {visible.receita && (
+              <GlassCard id="receita" className={visible.insights ? "xl:col-span-2" : "xl:col-span-3"}>
+                <CardHead
+                  title="Receita"
+                  hint="Previsto e fechado nos últimos 7 meses"
+                  right={
+                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-muted-foreground" />Previsto</span>
+                      <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary" />Fechado</span>
                     </div>
-                    <Skeleton className="h-3.5 w-3/4" />
-                    <Skeleton className="mt-2 h-2.5 w-full" />
-                    <Skeleton className="mt-1.5 h-2.5 w-2/3" />
-                  </div>
-                ))}
-              </div>
-            ) : topInsights.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-                Nenhum insight pendente. Gere análises na página de Leads.
-              </div>
-            ) : topInsights.map((i) => {
-              const tone = i.prioridade === "urgente" ? "danger" : i.prioridade === "alta" ? "success" : i.prioridade === "media" ? "warn" : "info";
-              const label = i.prioridade === "urgente" ? "Urgente" : i.prioridade === "alta" ? "Alta prioridade" : i.prioridade === "media" ? "Atenção" : "Insight";
-              return (
-                <div key={i.id} className="rounded-xl border border-border bg-surface-2 p-4 transition hover:border-primary/40">
-                  <div className="mb-2 flex items-center justify-between">
-                    <StatusPill tone={tone as any}>{label}</StatusPill>
-                    <Sparkles className="h-3 w-3 text-muted-foreground" />
-                  </div>
-                  <h4 className="text-sm font-semibold leading-snug">{i.titulo}</h4>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground line-clamp-2">{i.conteudo}</p>
-                  <Link to="/insights" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:gap-1.5 transition-all">
-                    Abrir <ArrowRight className="h-3 w-3" />
-                  </Link>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        )}
-      </div>
-      )}
-
-      {/* Pipeline resumido + atividades */}
-      {(visible.pipeline || visible.atividade) && (
-      <div className="mt-5 grid gap-5 xl:grid-cols-3">
-        {visible.pipeline && (
-        <div className="overflow-hidden rounded-2xl border border-border bg-surface-2 shadow-card xl:col-span-2">
-          <div className="flex items-center justify-between border-b border-border px-6 py-4">
-            <div>
-              <h3 className="text-base font-semibold">Pipeline comercial</h3>
-              <p className="text-xs text-muted-foreground">Distribuição de leads por etapa</p>
-            </div>
-            <Link to="/pipeline" className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-              Abrir Kanban <ArrowRight className="h-3 w-3" />
-            </Link>
-          </div>
-          <div className="space-y-3 p-6">
-            {stageCounts.map((s) => (
-              <div key={s.id} className="flex items-center gap-4">
-                <div className="w-32 text-xs font-medium text-muted-foreground">{s.label}</div>
-                <div className="relative h-7 flex-1 overflow-hidden rounded-md bg-surface-1">
-                  <div
-                    className="h-full rounded-md transition-all"
-                    style={{
-                      width: `${(s.count / maxStage) * 100}%`,
-                      background: `linear-gradient(90deg, ${s.color} 0%, ${s.color} 60%, transparent 140%)`,
-                      opacity: 0.85,
-                    }}
-                  />
-                  <span className={"absolute inset-y-0 left-3 flex items-center text-xs font-semibold" + (hidden ? " privacy-hidden" : "")}>
-                    {s.count} {s.count === 1 ? "lead" : "leads"}
-                  </span>
-                </div>
-                <div className="w-24 text-right text-xs font-semibold tabular-nums">{formatBRL(s.value)}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-        )}
-
-        {visible.atividade && (
-        <div className="overflow-hidden rounded-2xl border border-border bg-surface-2 shadow-card">
-          <div className="flex items-center justify-between border-b border-border px-6 py-4">
-            <h3 className="text-base font-semibold">Atividade recente</h3>
-            <span className="text-xs text-muted-foreground">{topActivities.length}</span>
-          </div>
-          {activities.isLoading ? (
-            <ListSkeleton rows={5} />
-          ) : topActivities.length === 0 ? (
-            <div className="px-6 py-10 text-center text-xs text-muted-foreground">
-              Nenhuma atividade registrada ainda.
-            </div>
-          ) : (
-            <ul className="divide-y divide-border">
-              {topActivities.map((a) => {
-                const Icon = ACTIVITY_ICONS[a.tipo] ?? Sparkles;
-                const iconBg = a.tipo === "movimentacao" ? "bg-primary/15 text-primary" : "bg-surface-3 text-muted-foreground";
-                return (
-                  <li key={a.id} className="flex gap-3 px-6 py-3.5">
-                    <div className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${iconBg}`}>
-                      <Icon className="h-3.5 w-3.5" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm leading-snug">{a.descricao}</p>
-                      <div className="mt-0.5 flex items-center gap-2 text-[11px] text-muted-foreground">
-                        <span className="capitalize">{a.tipo}</span>·<span>{timeAgo(a.created_at)}</span>
+                  }
+                />
+                <div className={"h-72 px-2 pb-4 pt-4" + (hidden ? " privacy-hidden" : "")}>
+                  {revenue.isLoading ? (
+                    <Skeleton className="mx-4 h-full rounded-2xl" />
+                  ) : revenueHasData ? (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={revenue.data ?? []} margin={{ top: 10, right: 24, left: 0, bottom: 0 }}>
+                        <defs>
+                          <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="var(--muted-foreground)" stopOpacity={0.18} />
+                            <stop offset="100%" stopColor="var(--muted-foreground)" stopOpacity={0} />
+                          </linearGradient>
+                          <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.4} />
+                            <stop offset="100%" stopColor="var(--primary)" stopOpacity={0} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid vertical={false} stroke="var(--border)" />
+                        <XAxis dataKey="month" stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} />
+                        <YAxis stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}k`} />
+                        <Tooltip
+                          contentStyle={{ background: "var(--popover)", color: "var(--popover-foreground)", border: "1px solid var(--border)", borderRadius: 14, fontSize: 12, boxShadow: "var(--shadow-elevated)" }}
+                          labelStyle={{ color: "var(--popover-foreground)" }}
+                          formatter={(v: number) => `R$ ${v}k`}
+                        />
+                        <Area type="monotone" dataKey="previsto" stroke="var(--muted-foreground)" strokeWidth={2} fill="url(#g1)" />
+                        <Area type="monotone" dataKey="fechado" stroke="var(--primary)" strokeWidth={2.5} fill="url(#g2)" />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  ) : (
+                    <div className="grid h-full place-items-center px-6 text-center">
+                      <div>
+                        <div className="text-sm font-semibold">Ainda não há receita para comparar</div>
+                        <p className="mx-auto mt-1 max-w-xs text-xs text-muted-foreground">Coloque valores nos leads e registre recebimentos para ver previsto e fechado.</p>
+                        <Link to="/pipeline" className="liquid-well liquid-well-hover mt-4 inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs font-semibold">Abrir funil <ArrowRight className="h-3 w-3" /></Link>
                       </div>
                     </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+                  )}
+                </div>
+              </GlassCard>
+            )}
+
+            {/* Launch fala, em vez de mais um painel de cartões */}
+            {visible.insights && (
+              <GlassCard id="launch" className={visible.receita ? "" : "xl:col-span-3"}>
+                <CardHead
+                  title="Launch"
+                  hint="O que merece sua atenção"
+                  right={<Link to="/insights" className="text-xs text-muted-foreground transition-colors hover:text-foreground">Ver tudo</Link>}
+                />
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 p-5 md:p-6">
+                  <div className="grid h-9 w-9 place-items-center rounded-full bg-foreground text-primary">
+                    <LaunchIcon className="h-4 w-4" />
+                  </div>
+                  <div className="space-y-2">
+                    {insights.isLoading ? (
+                      [0, 1, 2].map((i) => <Skeleton key={i} className="h-20 rounded-2xl" />)
+                    ) : topInsights.length === 0 ? (
+                      <div className="liquid-well rounded-2xl rounded-tl-md px-4 py-3 text-sm text-muted-foreground">
+                        Nada novo por aqui. Quando eu analisar seus leads, os avisos aparecem neste espaço.
+                      </div>
+                    ) : topInsights.map((i, idx) => {
+                      const label = i.prioridade === "urgente" ? "Urgente" : i.prioridade === "alta" ? "Alta prioridade" : i.prioridade === "media" ? "Atenção" : null;
+                      const dot = i.prioridade === "urgente" ? "bg-destructive" : i.prioridade === "alta" ? "bg-primary" : "bg-warning";
+                      return (
+                        <Link key={i.id} to="/insights"
+                          className={`liquid-well liquid-well-hover block rounded-2xl px-4 py-3 ${idx === 0 ? "rounded-tl-md" : ""}`}>
+                          {label && (
+                            <div className="mb-1 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+                              <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />{label}
+                            </div>
+                          )}
+                          <div className="text-sm font-semibold leading-snug">{i.titulo}</div>
+                          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{i.conteudo}</p>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              </GlassCard>
+            )}
+          </div>
+        )}
+
+        {(visible.pipeline || visible.atividade) && (
+          <div className="mt-5 grid gap-5 xl:grid-cols-3">
+            {visible.pipeline && (
+              <GlassCard id="funil" className={visible.atividade ? "xl:col-span-2" : "xl:col-span-3"}>
+                <CardHead
+                  title="Funil"
+                  hint="Leads e valor em cada etapa"
+                  right={<Link to="/pipeline" className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground">Abrir <ArrowRight className="h-3 w-3" /></Link>}
+                />
+                <ul className="space-y-3 p-5 md:p-6">
+                  {stageCounts.map((s) => (
+                    <li key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 sm:grid-cols-[8rem_minmax(0,1fr)_2rem_6.5rem]">
+                      <div className="truncate text-sm text-muted-foreground">{s.label}</div>
+                      <div className="liquid-well order-last col-span-2 h-2 overflow-hidden rounded-full sm:order-none sm:col-span-1">
+                        <div className="h-full rounded-full transition-all duration-500" style={{ width: `${(s.count / maxStage) * 100}%`, background: stageFill(s.id) }} />
+                      </div>
+                      <div className={"hidden text-right text-sm font-semibold tabular-nums sm:block" + (hidden ? " privacy-hidden" : "")}>{s.count}</div>
+                      <div className="text-right text-sm tabular-nums">
+                        <span className={"mr-2 font-semibold sm:hidden" + (hidden ? " privacy-hidden" : "")}>{s.count}</span>
+                        <span className="text-muted-foreground">{formatBRL(s.value)}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </GlassCard>
+            )}
+
+            {visible.atividade && (
+              <GlassCard id="atividade" className={visible.pipeline ? "" : "xl:col-span-3"}>
+                <CardHead title="Atividade recente" />
+                {activities.isLoading ? (
+                  <ListSkeleton rows={5} />
+                ) : topActivities.length === 0 ? (
+                  <div className="px-6 py-10 text-center text-sm text-muted-foreground">Nenhuma atividade registrada ainda.</div>
+                ) : (
+                  <ul className="space-y-1 p-3 md:p-4">
+                    {topActivities.map((a) => {
+                      const Icon = ACTIVITY_ICONS[a.tipo] ?? Sparkles;
+                      return (
+                        <li key={a.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-2xl px-2 py-2.5">
+                          <div className="liquid-well grid h-8 w-8 place-items-center rounded-full text-muted-foreground">
+                            <Icon className="h-3.5 w-3.5" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm leading-snug">{a.descricao}</p>
+                            <div className="mt-0.5 text-[11px] text-muted-foreground"><span className="capitalize">{a.tipo}</span> · {timeAgo(a.created_at)}</div>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </GlassCard>
+            )}
+          </div>
         )}
       </div>
-      )}
     </AppShell>
   );
 }
