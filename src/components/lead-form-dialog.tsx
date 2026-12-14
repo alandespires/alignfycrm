@@ -48,13 +48,13 @@ export function LeadFormDialog({ defaultStatus = "novo", trigger, open: openProp
 
   return (
     <>
-      <span onClick={() => setOpen(true)}>
+      {(trigger || openProp === undefined) && <span onClick={() => setOpen(true)}>
         {trigger ?? (
           <Button variant="unstyled" size="unstyled" className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-glow transition hover:brightness-110">
             <Plus className="h-4 w-4" /> Novo lead
           </Button>
         )}
-      </span>
+      </span>}
 
       <AlignPanel
         open={open}
