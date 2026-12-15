@@ -136,8 +136,8 @@ const COMERCIAL_PATHS = ["/leads", "/prospeccao", "/pipeline", "/oportunidades",
 const OPERACIONAL_PATHS = ["/projetos", "/tarefas", "/metas", "/equipe", "/campanhas", "/tickets", "/base-conhecimento", "/consultor"];
 
 
-export function AppShell({ children, title, subtitle, action }: {
-  children: ReactNode; title: string; subtitle?: string; action?: ReactNode;
+export function AppShell({ children, title, subtitle, action, floatingAction }: {
+  children: ReactNode; title: string; subtitle?: string; action?: ReactNode; floatingAction?: ReactNode;
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user, loading, signOut } = useAuth();
@@ -348,6 +348,8 @@ export function AppShell({ children, title, subtitle, action }: {
           {children}
         </motion.div>
       </main>
+
+      {floatingAction}
 
       {/* ===== Liquid-glass floating dock ===== */}
       <LiquidDock

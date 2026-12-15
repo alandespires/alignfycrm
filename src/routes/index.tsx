@@ -48,8 +48,8 @@ function stageFill(id: LeadStatus) {
   return "color-mix(in oklab, var(--foreground) 16%, transparent)";
 }
 
-const CAPSULE_ITEM = "inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm text-muted-foreground transition-colors hover:bg-[var(--lg-well-hover)] hover:text-foreground";
-const MENU = "absolute top-11 z-20 overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-elevated";
+const CAPSULE_ITEM = "relative z-20 inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm text-muted-foreground transition-colors hover:bg-[var(--lg-well-hover)] hover:text-foreground";
+const MENU = "absolute bottom-[calc(100%+0.5rem)] z-20 overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-elevated";
 
 function GlassCard({ id, className = "", children }: { id?: string; className?: string; children: ReactNode }) {
   return <section id={id} className={`liquid-glass scroll-mt-24 rounded-[28px] ${className}`}>{children}</section>;
@@ -181,14 +181,15 @@ export function DashboardPage() {
     <AppShell
       title={greeting}
       subtitle={new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}
-      action={
-        <div className="liquid-glass relative z-30 inline-flex items-center gap-0.5 rounded-full p-1">
+      floatingAction={
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+88px)] z-40 flex justify-center px-3 md:bottom-5">
+        <div role="toolbar" aria-label="Ações do Início" className="liquid-glass pointer-events-auto relative z-30 inline-flex max-w-full items-center gap-0.5 rounded-full p-1">
           <PrivacyToggle
             hidden={hidden}
             onToggle={togglePrivacy}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[var(--lg-well-hover)] hover:text-foreground"
+            className="relative z-20 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[var(--lg-well-hover)] hover:text-foreground"
           />
-          <div className="relative">
+          <div className="relative z-20">
             <Button variant="unstyled" size="unstyled"
               onClick={() => { setWidgetsOpen((v) => !v); setPeriodoOpen(false); }}
               className={CAPSULE_ITEM}
@@ -224,7 +225,7 @@ export function DashboardPage() {
               </>
             )}
           </div>
-          <div className="relative">
+          <div className="relative z-20">
             <Button variant="unstyled" size="unstyled"
               onClick={() => { setPeriodoOpen((v) => !v); setWidgetsOpen(false); }}
               className={CAPSULE_ITEM}
@@ -250,17 +251,20 @@ export function DashboardPage() {
               </>
             )}
           </div>
-          <LeadFormDialog
-            trigger={
-              <Button variant="unstyled" size="unstyled" className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:brightness-95">
-                <Plus className="h-4 w-4" /> Novo lead
-              </Button>
-            }
-          />
+          <div className="relative z-20">
+            <LeadFormDialog
+              trigger={
+                <Button variant="unstyled" size="unstyled" className="relative z-20 inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:brightness-95">
+                  <Plus className="h-4 w-4" /> Novo lead
+                </Button>
+              }
+            />
+          </div>
+        </div>
         </div>
       }
     >
-      <div className="relative isolate">
+      <div className="relative isolate pb-20 md:pb-16">
         {/* Luz ambiente atrás do vidro */}
         <div aria-hidden="true" className="liquid-aurora pointer-events-none absolute inset-0 -z-10" />
 

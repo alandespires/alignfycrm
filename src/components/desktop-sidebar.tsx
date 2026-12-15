@@ -2,36 +2,56 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  Home, Users, Kanban, ListChecks, BarChart3, Settings, Wallet, Briefcase, GraduationCap,
+  Home, Users, BarChart3, Settings, Wallet, Briefcase,
   Sparkles, ChevronDown, PanelLeftClose, PanelLeftOpen, LogOut, Shield,
+  ShoppingBag, Megaphone, LifeBuoy,
 } from "@/components/ui/icons";
 import { LaunchIcon } from "@/components/launch-icon";
 
 type Item = { to: string; label: string; icon: any; availability?: string };
 type Group = { id: string; label: string; icon: any; items: Item[] };
+type Section = { id: string; label: string; icon: any; groups: Group[]; active: boolean };
+type SubsectionDef = { id: string; label: string; icon: any; paths: string[] };
 
-const SECTION_DEFS: { id: string; label: string; icon: any; paths: string[] }[] = [
-  { id: "clientes", label: "Clientes", icon: Users, paths: ["/leads", "/clientes", "/empresas", "/contatos", "/prospeccao", "/interacoes", "/clinicas"] },
-  { id: "oportunidades", label: "Oportunidades", icon: Kanban, paths: ["/pipeline", "/propostas", "/follow-up", "/automacao"] },
-  { id: "atividades", label: "Atividades", icon: ListChecks, paths: ["/tarefas", "/projetos", "/tickets", "/base-conhecimento", "/equipe"] },
-  { id: "resultados", label: "Resultados", icon: BarChart3, paths: ["/relatorios", "/financeiro", "/metas", "/campanhas", "/insights"] },
+const COMERCIAL_SUBSECTIONS: SubsectionDef[] = [
+  { id: "vendas", label: "Vendas", icon: ShoppingBag, paths: ["/leads", "/prospeccao", "/pipeline", "/propostas", "/follow-up", "/automacao"] },
+  { id: "clientes", label: "Clientes", icon: Users, paths: ["/clientes", "/contatos", "/empresas", "/interacoes", "/clinicas"] },
+  { id: "marketing", label: "Marketing", icon: Megaphone, paths: ["/campanhas"] },
+];
+const OPERACIONAL_SUBSECTIONS: SubsectionDef[] = [
+  { id: "trabalho", label: "Trabalho", icon: Briefcase, paths: ["/projetos", "/tarefas", "/equipe"] },
+  { id: "suporte", label: "Suporte", icon: LifeBuoy, paths: ["/tickets", "/base-conhecimento"] },
+];
+const FINANCEIRO_SUBSECTIONS: SubsectionDef[] = [
+  { id: "financas", label: "Finanças", icon: Wallet, paths: ["/financeiro", "/metas"] },
+  { id: "inteligencia", label: "Inteligência", icon: BarChart3, paths: ["/relatorios", "/insights"] },
 ];
 
-/** Regroups the shell's (already permission-filtered) items into the six-area navigation. */
-function buildSections(groups: Group[], pathname: string) {
+function matchesPath(pathname: string, to: string) {
+  return pathname === to || pathname.startsWith(to + "/") || (to === "/pipeline" && pathname.startsWith("/oportunidades"));
+}
+
+/** Regroups the shell's permission-filtered items into three parent areas. */
+export function buildSections(groups: Group[], pathname: string): Section[] {
   const items = groups.flatMap((g) => g.items);
-  const by = (paths: string[]) => paths.map((p) => p === "/financeiro" ? { to: p, label: "Financeiro", icon: Wallet } : items.find((i) => i.to === p)).filter(Boolean) as Item[];
-  const out: { id: string; label: string; icon: any; groups: Group[]; active: boolean }[] = SECTION_DEFS.map((d) => ({
-    id: d.id, label: d.label, icon: d.icon, groups: [{ id: d.id, label: d.label, icon: d.icon, items: by(d.paths) }],
-    active: d.paths.some((p) => pathname.startsWith(p)) || (d.id === "oportunidades" && pathname.startsWith("/oportunidades")),
-  }));
-  for (const g of groups) {
-    if (g.id === "consultor" || g.id === "escolar") {
-      out.push({ id: g.id, label: g.id === "consultor" ? "Consultor" : "Escolar", icon: g.id === "consultor" ? Briefcase : GraduationCap,
-        groups: [g], active: g.items.some((i) => pathname.startsWith(i.to)) });
-    }
-  }
-  return out.filter((s) => s.groups.some((g) => g.items.length));
+  const by = (paths: string[]) => paths.map((p) => p === "/financeiro"
+    ? { to: p, label: "Financeiro", icon: Wallet }
+    : items.find((i) => i.to === p)).filter(Boolean) as Item[];
+  const subsections = (defs: SubsectionDef[]) => defs
+    .map((d) => ({ id: d.id, label: d.label, icon: d.icon, items: by(d.paths) }))
+    .filter((g) => g.items.length);
+  const operationalGroups = [
+    ...subsections(OPERACIONAL_SUBSECTIONS),
+    ...groups.filter((g) => (g.id === "consultor" || g.id === "escolar") && g.items.length),
+  ];
+  const sections: Section[] = [
+    { id: "comercial", label: "Comercial", icon: ShoppingBag, groups: subsections(COMERCIAL_SUBSECTIONS), active: false },
+    { id: "operacional", label: "Operacional", icon: Briefcase, groups: operationalGroups, active: false },
+    { id: "financeiro", label: "Financeiro", icon: Wallet, groups: subsections(FINANCEIRO_SUBSECTIONS), active: false },
+  ];
+  return sections
+    .filter((s) => s.groups.length)
+    .map((s) => ({ ...s, active: s.groups.some((g) => g.items.some((i) => matchesPath(pathname, i.to))) }));
 }
 
 const KEY = "align.sidebar.collapsed";
@@ -79,7 +99,7 @@ export function DesktopSidebar({
   };
 
   const sections = buildSections([...comercial, ...operacional, ...mais], pathname);
-  const isActive = (to: string) => to === "/" ? pathname === "/" : (pathname === to || pathname.startsWith(to + "/") || (to === "/pipeline" && pathname.startsWith("/oportunidades")));
+  const isActive = (to: string) => to === "/" ? pathname === "/" : matchesPath(pathname, to);
 
   return (
     <aside
@@ -104,7 +124,7 @@ export function DesktopSidebar({
         {sections.map((sec) => (
           <Section key={sec.id} id={sec.id} label={sec.label} icon={sec.icon} groups={sec.groups}
             open={!!open[sec.id]} active={sec.active} collapsed={collapsed} onToggle={toggle} isActive={isActive}
-            badge={sec.id === "atividades" ? operacionalBadge : undefined} />
+            badge={sec.id === "operacional" ? operacionalBadge : undefined} />
         ))}
         <NavLink to="/configuracoes" label="Configurações" icon={Settings} active={isActive("/configuracoes")} collapsed={collapsed} />
         {!collapsed && (

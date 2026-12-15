@@ -1,5 +1,10 @@
 # Roadmap
 
+## Início e navegação minimalista
+- [x] Substituir as ações do topo do Início por uma barra flutuante, sem duplicá-las.
+- [x] Agrupar o menu lateral em Comercial, Operacional e Financeiro.
+- [x] Validar menus, ações e leiautes no desktop e no celular.
+
 ## Projetos — assets e instruções
 - [ ] Salvar links de assets e blocos de instruções nos projetos.
 - [ ] Disponibilizar edição e consulta no cadastro e na ficha do projeto.
