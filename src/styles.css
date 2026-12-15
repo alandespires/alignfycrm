@@ -225,8 +225,7 @@
     input, textarea, select { font-size: 16px; } /* prevent iOS zoom on focus */
   }
 
-  /* Icon defaults — lucide SVG, bold stroke for premium feel */
-  svg.lucide { stroke-width: 2.25; }
+  /* Lucide supplies its own outline stroke and respects per-icon strokeWidth. */
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Satoshi', 'Inter Tight', 'Inter', system-ui, sans-serif;
