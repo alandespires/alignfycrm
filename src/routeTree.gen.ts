@@ -69,6 +69,7 @@ import { Route as EscolarTurmasRouteImport } from './routes/escolar.turmas'
 import { Route as TTenantSlugRouteImport } from './routes/t.$tenantSlug'
 import { Route as EscolarTurmaClassIdRouteImport } from './routes/escolar.turma.$classId'
 import { Route as TTenantSlugIndexRouteImport } from './routes/t.$tenantSlug.index'
+import { Route as ApiPublicWebhooksLeadsRouteImport } from './routes/api/public/webhooks/leads'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -370,6 +371,11 @@ const TTenantSlugIndexRoute = TTenantSlugIndexRouteImport.update({
   path: '/',
   getParentRoute: () => TTenantSlugRoute,
 } as any)
+const ApiPublicWebhooksLeadsRoute = ApiPublicWebhooksLeadsRouteImport.update({
+  id: '/api/public/webhooks/leads',
+  path: '/api/public/webhooks/leads',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -432,6 +438,7 @@ export interface FileRoutesByFullPath {
   '/escolar/': typeof EscolarIndexRoute
   '/escolar/turma/$classId': typeof EscolarTurmaClassIdRoute
   '/t/$tenantSlug/': typeof TTenantSlugIndexRoute
+  '/api/public/webhooks/leads': typeof ApiPublicWebhooksLeadsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -490,6 +497,7 @@ export interface FileRoutesByTo {
   '/escolar': typeof EscolarIndexRoute
   '/escolar/turma/$classId': typeof EscolarTurmaClassIdRoute
   '/t/$tenantSlug': typeof TTenantSlugIndexRoute
+  '/api/public/webhooks/leads': typeof ApiPublicWebhooksLeadsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -553,6 +561,7 @@ export interface FileRoutesById {
   '/escolar/': typeof EscolarIndexRoute
   '/escolar/turma/$classId': typeof EscolarTurmaClassIdRoute
   '/t/$tenantSlug/': typeof TTenantSlugIndexRoute
+  '/api/public/webhooks/leads': typeof ApiPublicWebhooksLeadsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -617,6 +626,7 @@ export interface FileRouteTypes {
     | '/escolar/'
     | '/escolar/turma/$classId'
     | '/t/$tenantSlug/'
+    | '/api/public/webhooks/leads'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -675,6 +685,7 @@ export interface FileRouteTypes {
     | '/escolar'
     | '/escolar/turma/$classId'
     | '/t/$tenantSlug'
+    | '/api/public/webhooks/leads'
   id:
     | '__root__'
     | '/'
@@ -737,6 +748,7 @@ export interface FileRouteTypes {
     | '/escolar/'
     | '/escolar/turma/$classId'
     | '/t/$tenantSlug/'
+    | '/api/public/webhooks/leads'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -775,6 +787,7 @@ export interface RootRouteChildren {
   TarefasRoute: typeof TarefasRoute
   TicketsRoute: typeof TicketsRoute
   TTenantSlugRoute: typeof TTenantSlugRouteWithChildren
+  ApiPublicWebhooksLeadsRoute: typeof ApiPublicWebhooksLeadsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1199,6 +1212,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TTenantSlugIndexRouteImport
       parentRoute: typeof TTenantSlugRoute
     }
+    '/api/public/webhooks/leads': {
+      id: '/api/public/webhooks/leads'
+      path: '/api/public/webhooks/leads'
+      fullPath: '/api/public/webhooks/leads'
+      preLoaderRoute: typeof ApiPublicWebhooksLeadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1327,6 +1347,7 @@ const rootRouteChildren: RootRouteChildren = {
   TarefasRoute: TarefasRoute,
   TicketsRoute: TicketsRoute,
   TTenantSlugRoute: TTenantSlugRouteWithChildren,
+  ApiPublicWebhooksLeadsRoute: ApiPublicWebhooksLeadsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -2289,6 +2289,88 @@ export type Database = {
           },
         ]
       }
+      lead_webhook_endpoints: {
+        Row: {
+          created_at: string
+          created_by: string
+          rotated_at: string
+          tenant_id: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          rotated_at?: string
+          tenant_id: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          rotated_at?: string
+          tenant_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_webhook_endpoints_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lead_webhook_events: {
+        Row: {
+          action: string
+          erro: string | null
+          id: string
+          lead_id: string | null
+          lead_nome: string | null
+          received_at: string
+          status_code: number
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          erro?: string | null
+          id?: string
+          lead_id?: string | null
+          lead_nome?: string | null
+          received_at?: string
+          status_code: number
+          tenant_id: string
+        }
+        Update: {
+          action?: string
+          erro?: string | null
+          id?: string
+          lead_id?: string | null
+          lead_nome?: string | null
+          received_at?: string
+          status_code?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_webhook_events_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_webhook_events_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leads: {
         Row: {
           ai_resumo: string | null
@@ -5198,6 +5280,10 @@ export type Database = {
         Args: { _article_id: string }
         Returns: undefined
       }
+      ingest_lead_webhook: {
+        Args: { _lead: Json; _tenant_id: string; _user_id: string }
+        Returns: Json
+      }
       is_school_student: {
         Args: { _student_id: string; _user_id: string }
         Returns: boolean
@@ -5232,7 +5318,12 @@ export type Database = {
         Returns: undefined
       }
       repair_utf8_mojibake: { Args: { _value: string }; Returns: string }
+      rotate_lead_webhook_token: {
+        Args: { _tenant_id: string }
+        Returns: string
+      }
       user_tenant_ids: { Args: { _user_id: string }; Returns: string[] }
+      webhook_phone_key: { Args: { _value: string }; Returns: string }
     }
     Enums: {
       activity_type:

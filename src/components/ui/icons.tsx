@@ -28,6 +28,7 @@ export {
   CalendarDays,
   Check,
   CheckCheck,
+  Copy,
   CheckCircle2,
   CheckSquare,
   ChevronDown,

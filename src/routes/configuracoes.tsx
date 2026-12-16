@@ -15,6 +15,7 @@ import {
   Users,
 } from "@/components/ui/icons";
 import { AppShell, PrimaryButton, StatusPill } from "@/components/app-shell";
+import { LeadWebhookPanel } from "@/components/lead-webhook-panel";
 import { useAuth } from "@/contexts/auth-context";
 import { useTenant } from "@/contexts/tenant-context";
 import { supabase } from "@/integrations/supabase/client";
@@ -203,8 +204,10 @@ function MarketingTab({ settings, onChange }: SettingsProps) {
 }
 
 function IntegrationsTab() {
-  const items = ["WhatsApp Business", "Google Calendar", "Gmail / Outlook", "Webhooks"];
+  const items = ["WhatsApp Business", "Google Calendar", "Gmail / Outlook"];
   return (
+    <>
+    <LeadWebhookPanel />
     <Card title="Integrações" description="Somente integrações verificadas serão mostradas como conectadas">
       <div className="grid gap-3 md:grid-cols-2">
         {items.map((name) => (
@@ -215,6 +218,7 @@ function IntegrationsTab() {
         ))}
       </div>
     </Card>
+    </>
   );
 }
 
