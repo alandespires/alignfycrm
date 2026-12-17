@@ -86,74 +86,82 @@ function ClientesPage() {
         </div>
       }
     >
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="relative min-w-[220px] max-w-md flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+      <div className="relative isolate">
+      <div aria-hidden="true" className="liquid-aurora pointer-events-none absolute inset-0 -z-10" />
+      <div className="liquid-glass mb-5 flex flex-wrap items-center gap-2.5 rounded-[22px] p-2.5">
+        <div className="relative z-10 min-w-[220px] max-w-md flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar por nome, empresa, email..."
-            className="h-10 w-full rounded-lg border border-border bg-surface-1 pl-9 pr-3 text-sm focus:border-primary/60 focus:outline-none" />
+            className="liquid-well h-10 w-full rounded-full border border-transparent pl-10 pr-4 text-sm placeholder:text-muted-foreground/80 focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/20" />
         </div>
-        <div className="flex rounded-lg border border-border bg-surface-1 p-0.5">
+        <div className="liquid-well relative z-10 flex rounded-full p-1">
           {([
             { v: "todos", l: "Todos" },
             { v: "com_contrato", l: "Com contrato" },
             { v: "sem_contrato", l: "Sem contrato" },
           ] as { v: ClientFilter; l: string }[]).map((opt) => (
             <Button variant="unstyled" size="unstyled" key={opt.v} onClick={() => setFilter(opt.v)}
-              className={`h-9 rounded-md px-3 text-xs font-medium transition ${filter === opt.v ? "bg-primary text-primary-foreground shadow-glow" : "text-muted-foreground hover:text-foreground"}`}>
+              className={`h-8 rounded-full px-3.5 text-xs font-medium transition ${filter === opt.v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
               {opt.l}
             </Button>
           ))}
         </div>
-        <span className="ml-auto text-xs text-muted-foreground tabular-nums">{filtered.length} de {clients.length}</span>
+        <span className="relative z-10 ml-auto px-2 text-xs font-medium text-muted-foreground tabular-nums">{filtered.length} de {clients.length}</span>
       </div>
 
       {isLoading ? (
         <CardGridSkeleton count={6} />
       ) : clients.length === 0 ? (
-        <div className="grid place-items-center rounded-2xl border border-dashed border-border bg-surface-1/40 py-20 text-center">
-          <Inbox className="mb-3 h-10 w-10 text-muted-foreground" />
-          <h3 className="text-lg font-semibold">Sem clientes ainda</h3>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">Cadastre seu primeiro cliente ou converta um lead fechado em cliente.</p>
+        <div className="liquid-glass grid place-items-center rounded-[28px] px-6 py-20 text-center">
+          <div className="liquid-well mb-4 grid h-14 w-14 place-items-center rounded-2xl text-muted-foreground">
+            <Inbox className="h-6 w-6" />
+          </div>
+          <h3 className="font-display text-lg font-semibold tracking-tight">Sem clientes ainda</h3>
+          <p className="mb-6 mt-1 max-w-sm text-sm text-muted-foreground">Cadastre seu primeiro cliente ou converta um lead fechado em cliente.</p>
+          <PrimaryButton icon={Plus} onClick={() => setOpen(true)}>Novo cliente</PrimaryButton>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="grid place-items-center rounded-2xl border border-dashed border-border bg-surface-1/40 py-16 text-center">
+        <div className="liquid-glass grid place-items-center rounded-[28px] px-6 py-16 text-center">
           <p className="text-sm text-muted-foreground">Nenhum cliente bate com os filtros.</p>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((c: ClientRow) => (
-            <div key={c.id} onClick={() => setSelected(c)} className="group cursor-pointer rounded-2xl border border-border bg-surface-2 p-5 shadow-card transition hover:border-primary/40 hover:shadow-elevated">
-              <div className="flex items-start justify-between">
-                <div className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-primary/20 to-surface-3 text-primary">
+            <div key={c.id} onClick={() => setSelected(c)} className="liquid-glass group relative cursor-pointer rounded-[26px] p-5 transition-transform hover:-translate-y-0.5">
+              <div className="relative z-10 flex items-start justify-between gap-2">
+                <div className="liquid-well grid h-11 w-11 place-items-center rounded-2xl text-primary">
                   <Building2 className="h-5 w-5" />
                 </div>
-                <Button variant="unstyled" size="unstyled" onClick={(e) => { e.stopPropagation(); if (confirm(`Remover ${c.nome}?`)) del.mutate(c.id); }} className="grid h-8 w-8 place-items-center rounded-md text-muted-foreground hover:bg-surface-3 hover:text-destructive">
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                <div className="flex items-center gap-1.5">
+                  <StatusPill tone="success">Ativo</StatusPill>
+                  <Button variant="unstyled" size="unstyled" aria-label={`Remover cliente ${c.nome}`} onClick={(e) => { e.stopPropagation(); if (confirm(`Remover ${c.nome}?`)) del.mutate(c.id); }} className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive">
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
               </div>
-              <h3 className="mt-4 text-base font-semibold">{c.empresa || c.nome}</h3>
-              <p className="text-xs text-muted-foreground">{c.nome}{c.email ? ` · ${c.email}` : ""}</p>
+              <h3 className="relative z-10 mt-4 truncate font-display text-base font-semibold tracking-tight">{c.empresa || c.nome}</h3>
+              <p className="relative z-10 truncate text-xs text-muted-foreground">{c.nome}{c.email ? ` · ${c.email}` : ""}</p>
 
-              <div className="mt-3 flex items-center gap-3 text-muted-foreground">
-                {c.email && <a href={`mailto:${c.email}`} className="hover:text-primary"><Mail className="h-3.5 w-3.5" /></a>}
+              <div className="relative z-10 mt-3 flex items-center gap-3 text-muted-foreground" onClick={(e) => e.stopPropagation()}>
+                {c.email && <a href={`mailto:${c.email}`} aria-label={`Enviar e-mail para ${c.nome}`} className="hover:text-primary"><Mail className="h-3.5 w-3.5" /></a>}
                 {c.whatsapp && <WhatsAppContactLink phone={c.whatsapp} className="hover:text-success"><Phone className="h-3.5 w-3.5" /></WhatsAppContactLink>}
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-4 text-xs">
+              <div className="liquid-well relative z-10 mt-4 grid grid-cols-2 gap-3 rounded-2xl p-3.5 text-xs">
                 <div>
-                  <div className="text-muted-foreground">Contrato</div>
-                  <div className="mt-0.5 font-semibold tabular-nums">{c.contrato_valor ? formatBRL(Number(c.contrato_valor)) : "—"}</div>
+                  <div className="text-[11px] text-muted-foreground">Contrato</div>
+                  <div className="mt-0.5 font-semibold text-foreground tabular-nums">{c.contrato_valor ? formatBRL(Number(c.contrato_valor)) : "—"}</div>
                 </div>
                 <div>
-                  <div className="text-muted-foreground">Início</div>
-                  <div className="mt-0.5 font-semibold">{c.contrato_inicio ? new Date(c.contrato_inicio).toLocaleDateString("pt-BR") : "—"}</div>
+                  <div className="text-[11px] text-muted-foreground">Início</div>
+                  <div className="mt-0.5 font-semibold text-foreground">{c.contrato_inicio ? new Date(c.contrato_inicio).toLocaleDateString("pt-BR") : "—"}</div>
                 </div>
               </div>
-              <div className="mt-3"><StatusPill tone="success">Ativo</StatusPill></div>
             </div>
           ))}
         </div>
       )}
+      </div>
 
       <AlignPanel
         open={open}

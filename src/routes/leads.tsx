@@ -118,42 +118,44 @@ function LeadsPage() {
         </div>
       }
     >
-      <div className="mb-4 flex flex-wrap gap-3 rounded-2xl border border-border bg-surface-2 p-3 shadow-card">
-        <label className="relative min-w-[240px] flex-1">
+      <div className="relative isolate">
+      <div aria-hidden="true" className="liquid-aurora pointer-events-none absolute inset-0 -z-10" />
+      <div className="liquid-glass mb-5 flex flex-wrap items-center gap-3 rounded-[22px] p-2.5">
+        <label className="relative z-10 min-w-[220px] flex-1">
           <span className="sr-only">Buscar leads</span>
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input
             value={filters.q}
             onChange={(event) => setFilters({ ...filters, q: event.target.value })}
             placeholder="Buscar leads…"
-            className="h-10 w-full rounded-lg border border-border bg-surface-1 pl-9 pr-10 text-sm focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="liquid-well h-10 w-full rounded-full border border-transparent pl-10 pr-10 text-sm placeholder:text-muted-foreground/80 focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
           {filters.q && (
             <Button variant="unstyled" size="unstyled"
               type="button"
               aria-label="Limpar busca"
               onClick={() => setFilters({ ...filters, q: "" })}
-              className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-surface-3 hover:text-foreground"
+              className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-[var(--lg-well-hover)] hover:text-foreground"
             >
               <X className="h-3.5 w-3.5" />
             </Button>
           )}
         </label>
-        <div className="self-center text-xs text-muted-foreground">
+        <div className="relative z-10 px-2 text-xs font-medium text-muted-foreground tabular-nums">
           {filteredLeads.length} resultado{filteredLeads.length === 1 ? "" : "s"}
         </div>
       </div>
       {isLoading ? (
-        <div className="overflow-hidden rounded-2xl border border-border bg-surface-2 shadow-card">
+        <div className="liquid-glass overflow-hidden rounded-[28px]">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b border-border bg-surface-1/60">
+              <thead className="border-b border-border/60">
                 <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground">
-                  <th className="px-5 py-3 font-medium">Lead</th>
-                  <th className="px-5 py-3 font-medium">Empresa</th>
-                  <th className="px-5 py-3 font-medium">Contato</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="px-5 py-3 font-medium">Score</th>
+                  <th className="px-5 py-3.5 font-medium">Lead</th>
+                  <th className="px-5 py-3.5 font-medium">Empresa</th>
+                  <th className="px-5 py-3.5 font-medium">Contato</th>
+                  <th className="px-5 py-3.5 font-medium">Status</th>
+                  <th className="px-5 py-3.5 font-medium">Score</th>
                 </tr>
               </thead>
               <tbody>
@@ -163,10 +165,12 @@ function LeadsPage() {
           </div>
         </div>
       ) : leads.length === 0 ? (
-        <div className="grid place-items-center rounded-2xl border border-dashed border-border bg-surface-1/40 py-20 text-center">
-          <Inbox className="mb-3 h-10 w-10 text-muted-foreground" />
-          <h3 className="text-lg font-semibold">Nenhum lead ainda</h3>
-          <p className="mb-5 mt-1 max-w-sm text-sm text-muted-foreground">
+        <div className="liquid-glass grid place-items-center rounded-[28px] px-6 py-20 text-center">
+          <div className="liquid-well mb-4 grid h-14 w-14 place-items-center rounded-2xl text-muted-foreground">
+            <Inbox className="h-6 w-6" />
+          </div>
+          <h3 className="font-display text-lg font-semibold tracking-tight">Nenhum lead ainda</h3>
+          <p className="mb-6 mt-1 max-w-sm text-sm text-muted-foreground">
             Sua lista está vazia.
           </p>
           <LeadFormDialog />
@@ -174,66 +178,68 @@ function LeadsPage() {
       ) : (
         <div className="space-y-3">
           {activeFilterCount > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-2.5 text-sm">
-              <span className="text-foreground/90">
+            <div className="liquid-glass flex flex-wrap items-center justify-between gap-2 rounded-2xl border-primary/30 px-4 py-2.5 text-sm">
+              <span className="relative z-10 text-foreground/90">
                 <span className="font-semibold text-primary">{filteredLeads.length}</span>
                 <span className="text-muted-foreground"> de {leads.length} leads · {activeFilterCount} filtro{activeFilterCount === 1 ? "" : "s"} ativo{activeFilterCount === 1 ? "" : "s"}</span>
               </span>
               <Button variant="unstyled" size="unstyled"
                 onClick={() => setFilters(EMPTY_FILTERS)}
-                className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-1 px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
+                className="liquid-well liquid-well-hover relative z-10 inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground"
               >
                 <X className="h-3 w-3" /> Limpar
               </Button>
             </div>
           )}
           {filteredLeads.length === 0 ? (
-            <div className="grid place-items-center rounded-2xl border border-dashed border-border bg-surface-1/40 py-16 text-center">
-              <Inbox className="mb-3 h-10 w-10 text-muted-foreground" />
-              <h3 className="text-lg font-semibold">Nenhum lead corresponde aos filtros</h3>
-              <p className="mb-4 mt-1 max-w-sm text-sm text-muted-foreground">
+            <div className="liquid-glass grid place-items-center rounded-[28px] px-6 py-16 text-center">
+              <div className="liquid-well mb-4 grid h-14 w-14 place-items-center rounded-2xl text-muted-foreground">
+                <Inbox className="h-6 w-6" />
+              </div>
+              <h3 className="font-display text-lg font-semibold tracking-tight">Nenhum lead corresponde aos filtros</h3>
+              <p className="mb-5 mt-1 max-w-sm text-sm text-muted-foreground">
                 Ajuste ou limpe os filtros para ver mais resultados.
               </p>
               <Button variant="unstyled" size="unstyled"
                 onClick={() => setFilters(EMPTY_FILTERS)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface-1 px-3 text-sm hover:text-foreground"
+                className="liquid-well liquid-well-hover relative z-10 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-foreground"
               >
                 <X className="h-3.5 w-3.5" /> Limpar filtros
               </Button>
             </div>
           ) : (
-        <div className="overflow-hidden rounded-2xl border border-border bg-surface-2 shadow-card">
+        <div className="liquid-glass overflow-hidden rounded-[28px]">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b border-border bg-surface-1/60">
+            <table className="relative z-10 w-full text-sm">
+              <thead className="border-b border-border/60">
                 <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground">
-                  <th className="px-5 py-3 font-medium">Lead</th>
-                  <th className="px-5 py-3 font-medium">Empresa</th>
-                  <th className="px-5 py-3 font-medium">Contato</th>
-                  <th className="px-5 py-3 font-medium">Nicho</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="px-5 py-3 font-medium">Score IA</th>
-                  <th className="px-5 py-3 font-medium">Próxima ação (IA)</th>
-                  <th className="px-5 py-3 font-medium">Criado</th>
+                  <th className="px-5 py-3.5 font-medium">Lead</th>
+                  <th className="px-5 py-3.5 font-medium">Empresa</th>
+                  <th className="px-5 py-3.5 font-medium">Contato</th>
+                  <th className="px-5 py-3.5 font-medium">Nicho</th>
+                  <th className="px-5 py-3.5 font-medium">Status</th>
+                  <th className="px-5 py-3.5 font-medium">Score IA</th>
+                  <th className="px-5 py-3.5 font-medium">Próxima ação (IA)</th>
+                  <th className="px-5 py-3.5 font-medium">Criado</th>
                   <th />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="divide-y divide-border/50">
                 {filteredLeads.map((l) => {
                   const isScoring = score.isPending && score.variables === l.id;
                   return (
                     <tr
                       key={l.id}
                       onClick={() => setSelected(l)}
-                      className="cursor-pointer transition hover:bg-surface-1/50"
+                      className="liquid-well-hover cursor-pointer transition-colors"
                     >
-                      <td className="px-5 py-3.5">
+                      <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-primary/70 to-[oklch(0.55_0.16_35)] text-xs font-bold text-primary-foreground">
+                          <div className="liquid-well grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-semibold text-foreground">
                             {initialsOf(l.nome)}
                           </div>
                           <div className="leading-tight">
-                            <div className="font-medium">{l.nome}</div>
+                            <div className="font-medium text-foreground">{l.nome}</div>
                             {l.ai_resumo && (
                               <div
                                 className="mt-0.5 max-w-[260px] truncate text-[11px] text-muted-foreground"
@@ -263,7 +269,7 @@ function LeadsPage() {
                       </td>
                       <td className="px-5 py-3.5">
                         {l.nicho || l.interesse ? (
-                          <span className="inline-flex items-center rounded-full border border-border bg-surface-1 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                          <span className="liquid-well inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                             {l.nicho ?? l.interesse}
                           </span>
                         ) : (
@@ -299,7 +305,7 @@ function LeadsPage() {
                             onClick={() => score.mutate(l.id)}
                             disabled={isScoring}
                             title="Analisar com IA"
-                            className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-surface-1 px-2 text-[11px] font-medium text-muted-foreground transition hover:border-primary/50 hover:text-primary disabled:opacity-50"
+                            className="liquid-well liquid-well-hover inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-muted-foreground transition hover:text-primary disabled:opacity-50"
                           >
                             {isScoring ? (
                               <Loader2 className="h-3 w-3 animate-spin" />
@@ -312,7 +318,7 @@ function LeadsPage() {
                             onClick={() => {
                               if (confirm(`Remover ${l.nome}?`)) del.mutate(l.id);
                             }}
-                            className="grid h-7 w-7 place-items-center rounded-md text-muted-foreground transition hover:text-destructive"
+                            className="grid h-7 w-7 place-items-center rounded-full text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
                             aria-label={`Remover lead ${l.nome}`}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -329,6 +335,7 @@ function LeadsPage() {
           )}
         </div>
       )}
+      </div>
 
       <LeadDetailDrawer lead={selectedLive} onClose={() => setSelected(null)} />
     </AppShell>

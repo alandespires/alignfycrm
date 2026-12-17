@@ -79,8 +79,8 @@ function LeadCard({ lead, dragging, compact = false }: { lead: LeadRow; dragging
   const isScoring = score.isPending && score.variables === lead.id;
   return (
     <div className={[
-      "group cursor-grab rounded-xl border border-border bg-surface-2 p-3 shadow-none transition active:cursor-grabbing",
-      dragging ? "opacity-40" : "hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elevated",
+      "liquid-well liquid-well-hover group cursor-grab rounded-[20px] border border-border/50 p-3.5 transition active:cursor-grabbing",
+      dragging ? "opacity-40" : "hover:-translate-y-0.5 hover:border-primary/40",
     ].join(" ")}>
       <div className="mb-2 flex items-start justify-between gap-2">
         <h4 className="min-w-0 truncate text-sm font-semibold leading-snug">{lead.empresa || lead.nome}</h4>
@@ -100,11 +100,11 @@ function LeadCard({ lead, dragging, compact = false }: { lead: LeadRow; dragging
             disabled={isScoring}
             title="Analisar com IA"
             aria-label={`Analisar ${lead.nome} com IA`}
-            className="grid h-6 w-6 place-items-center rounded-md border border-border bg-surface-1 text-muted-foreground transition hover:border-primary/50 hover:text-primary disabled:opacity-50"
+            className="grid h-6 w-6 place-items-center rounded-full border border-border/60 bg-background/60 text-muted-foreground transition hover:border-primary/50 hover:text-primary disabled:opacity-50"
           >
             {isScoring ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
           </Button>
-          <div className="grid h-6 w-6 place-items-center rounded-md bg-muted text-[10px] font-bold text-muted-foreground">
+          <div className="grid h-6 w-6 place-items-center rounded-full bg-background/60 text-[10px] font-semibold text-muted-foreground">
             {initialsOf(lead.nome)}
           </div>
         </div>
@@ -132,35 +132,35 @@ function Column({ stage, leads, compact }: { stage: typeof STAGES[number]; leads
     <div
       ref={setNodeRef}
       className={[
-        "flex w-72 shrink-0 flex-col rounded-2xl border bg-surface-1/60 transition",
-        isOver ? "border-primary/50 bg-primary/5" : "border-border",
+        "liquid-glass relative flex w-72 shrink-0 flex-col rounded-[26px] transition",
+        isOver ? "ring-2 ring-primary/50" : "",
       ].join(" ")}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-border p-3">
+      <div className="relative z-10 flex items-center justify-between gap-2 px-4 pb-1.5 pt-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="h-2 w-2 rounded-full" style={{ background: stage.color, boxShadow: `0 0 8px ${stage.color}` }} />
-          <span className="text-sm font-semibold">{stage.label}</span>
-          <span className="rounded-md bg-surface-3 px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground tabular-nums">{leads.length}</span>
+          <span className="font-display text-sm font-semibold tracking-tight">{stage.label}</span>
+          <span className="liquid-well rounded-full px-2 py-0.5 text-[10px] font-semibold text-muted-foreground tabular-nums">{leads.length}</span>
         </div>
         <LeadFormDialog
           defaultStatus={stage.id}
           trigger={
-            <Button variant="unstyled" size="unstyled" aria-label={`Adicionar lead em ${stage.label}`} className="grid h-6 w-6 place-items-center rounded-md text-muted-foreground hover:bg-surface-3 hover:text-foreground">
+            <Button variant="unstyled" size="unstyled" aria-label={`Adicionar lead em ${stage.label}`} className="grid h-7 w-7 place-items-center rounded-full text-muted-foreground transition hover:bg-[var(--lg-well-hover)] hover:text-foreground">
               <Plus className="h-3.5 w-3.5" />
             </Button>
           }
         />
       </div>
-      <div className="border-b border-border px-3 py-2 text-[11px] text-muted-foreground tabular-nums">{formatBRL(total)}</div>
-      <div className="flex max-h-[62vh] min-h-[200px] flex-1 flex-col gap-2 overflow-y-auto p-2.5">
+      <div className="relative z-10 border-b border-border/50 px-4 pb-3 text-xs font-medium text-muted-foreground tabular-nums">{formatBRL(total)}</div>
+      <div className="relative z-10 flex max-h-[62vh] min-h-[200px] flex-1 flex-col gap-2.5 overflow-y-auto p-3">
         {visibleLeads.map((l) => <DraggableLead key={l.id} lead={l} compact={compact} />)}
         {visibleCount < leads.length && (
-          <Button variant="unstyled" size="unstyled" type="button" onClick={() => setVisibleCount((count) => count + 30)} className="rounded-lg border border-border bg-surface-2 px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/10">
+          <Button variant="unstyled" size="unstyled" type="button" onClick={() => setVisibleCount((count) => count + 30)} className="liquid-well liquid-well-hover rounded-full px-3 py-2 text-xs font-semibold text-primary">
             Mostrar mais 30 · {leads.length - visibleCount} restantes
           </Button>
         )}
         {leads.length === 0 && (
-          <div className="grid place-items-center rounded-lg border border-dashed border-border/50 p-4 text-center text-[11px] text-muted-foreground">
+          <div className="grid place-items-center rounded-[18px] border border-dashed border-border/60 p-5 text-center text-[11px] text-muted-foreground">
             Arraste um lead aqui
           </div>
         )}
@@ -218,13 +218,13 @@ function PipelinePage() {
       title="Funil de vendas"
       subtitle={`${displayedLeads.length}${displayedLeads.length !== leads.length ? ` de ${leads.length}` : ""} leads no funil · ${formatBRL(totalValue)} em pipeline`}
       action={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <FunnelViewSwitch current="kanban" />
           <RealtimeBadge status={realtimeStatus} />
-          <Button variant="unstyled" size="unstyled" type="button" aria-pressed={compact} onClick={() => setCompact((value) => !value)} className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-surface-1 px-3 text-sm text-muted-foreground hover:text-foreground">
+          <Button variant="unstyled" size="unstyled" type="button" aria-pressed={compact} onClick={() => setCompact((value) => !value)} className="liquid-glass inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-sm text-muted-foreground transition hover:text-foreground">
             <Rows3 className="h-3.5 w-3.5" /> {compact ? "Compacto" : "Detalhado"}
           </Button>
-          <Button variant="unstyled" size="unstyled" type="button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((value) => !value)} className="relative inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-surface-1 px-3 text-sm text-muted-foreground hover:text-foreground">
+          <Button variant="unstyled" size="unstyled" type="button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((value) => !value)} className="liquid-glass relative inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-sm text-muted-foreground transition hover:text-foreground">
             <Filter className="h-3.5 w-3.5" /> Filtros
             {hasActiveFilters && <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-label="Há filtros ativos" />}
           </Button>
@@ -232,20 +232,22 @@ function PipelinePage() {
         </div>
       }
     >
-      <div className="mb-4 flex flex-wrap gap-3 rounded-2xl border border-border bg-surface-2 p-3 shadow-card">
-        <label className="relative min-w-[240px] flex-1">
+      <div className="relative isolate">
+      <div aria-hidden="true" className="liquid-aurora pointer-events-none absolute inset-0 -z-10" />
+      <div className="liquid-glass mb-5 flex flex-wrap items-center gap-3 rounded-[22px] p-2.5">
+        <label className="relative z-10 min-w-[220px] flex-1">
           <span className="sr-only">Buscar no pipeline</span>
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar lead ou empresa" className="h-10 w-full rounded-lg border border-border bg-surface-1 pl-9 pr-10 text-sm focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20" />
-          {query && <Button variant="unstyled" size="unstyled" type="button" aria-label="Limpar busca" onClick={() => setQuery("")} className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-surface-3 hover:text-foreground"><X className="h-3.5 w-3.5" /></Button>}
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar lead ou empresa…" className="liquid-well h-10 w-full rounded-full border border-transparent pl-10 pr-10 text-sm placeholder:text-muted-foreground/80 focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/20" />
+          {query && <Button variant="unstyled" size="unstyled" type="button" aria-label="Limpar busca" onClick={() => setQuery("")} className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-[var(--lg-well-hover)] hover:text-foreground"><X className="h-3.5 w-3.5" /></Button>}
         </label>
-        {filtersOpen && <label className="flex items-center gap-2 text-xs text-muted-foreground">Score mínimo
-            <select value={minimumScore} onChange={(event) => setMinimumScore(Number(event.target.value))} className="h-10 rounded-lg border border-border bg-surface-1 px-3 text-sm text-foreground">
+        {filtersOpen && <label className="relative z-10 flex items-center gap-2 text-xs text-muted-foreground">Score mínimo
+            <select value={minimumScore} onChange={(event) => setMinimumScore(Number(event.target.value))} className="liquid-well h-10 rounded-full border border-transparent px-3.5 text-sm text-foreground focus:border-primary/50 focus:outline-none">
               <option value={0}>Todos</option><option value={50}>50+</option><option value={80}>80+</option>
             </select>
           </label>}
-        <div className="self-center text-xs text-muted-foreground">{displayedLeads.length} resultado{displayedLeads.length === 1 ? "" : "s"}</div>
-        {hasActiveFilters && <Button variant="unstyled" size="unstyled" type="button" onClick={() => { setQuery(""); setMinimumScore(0); }} className="inline-flex h-10 items-center gap-1 rounded-lg px-3 text-xs font-semibold text-primary hover:bg-primary/10"><X className="h-3.5 w-3.5" /> Limpar</Button>}
+        <div className="relative z-10 px-2 text-xs font-medium text-muted-foreground tabular-nums">{displayedLeads.length} resultado{displayedLeads.length === 1 ? "" : "s"}</div>
+        {hasActiveFilters && <Button variant="unstyled" size="unstyled" type="button" onClick={() => { setQuery(""); setMinimumScore(0); }} className="liquid-well liquid-well-hover relative z-10 inline-flex h-9 items-center gap-1 rounded-full px-3 text-xs font-semibold text-primary"><X className="h-3.5 w-3.5" /> Limpar</Button>}
       </div>
       {isLoading ? (
         <KanbanSkeleton columns={6} />
@@ -258,9 +260,10 @@ function PipelinePage() {
               ))}
             </div>
           </div>
-          <DragOverlay>{activeLead ? <div className="w-72"><LeadCard lead={activeLead} /></div> : null}</DragOverlay>
+          <DragOverlay>{activeLead ? <div className="w-72 rounded-[20px] shadow-elevated"><LeadCard lead={activeLead} /></div> : null}</DragOverlay>
         </DndContext></OpenLeadContext.Provider>
       )}
+      </div>
       <LeadDetailDrawer lead={selectedLead} startConverting={openLead?.convert ?? false} onClose={() => setOpenLead(null)} />
       <LostReasonPanel open={!!lostId} leadName={leads.find((l) => l.id === lostId)?.nome}
         onClose={() => setLostId(null)}

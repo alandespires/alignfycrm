@@ -71,6 +71,8 @@ function OportunidadesPage() {
       subtitle={`${open.length} em aberto · ${formatBRL(pipelineOpen)} em pipeline`}
       action={<div className="flex items-center gap-2"><FunnelViewSwitch current="lista" />{canEdit && <LeadFormDialog />}</div>}
     >
+      <div className="relative isolate">
+      <div aria-hidden="true" className="liquid-aurora pointer-events-none absolute inset-0 -z-10" />
       <div className="mb-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         <Kpi label="Pipeline aberto" value={formatBRL(pipelineOpen)} icon={TrendingUp} />
         <Kpi label="Ganhas" value={String(won.length)} delta={formatBRL(wonValue)} />
@@ -78,44 +80,44 @@ function OportunidadesPage() {
         <Kpi label="Taxa de conversão" value={`${conversao}%`} />
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-border bg-surface-1 shadow-card">
-        <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <div className="liquid-glass overflow-hidden rounded-[28px]">
+        <div className="relative z-10 flex flex-wrap items-center gap-2.5 border-b border-border/60 p-3">
+          <div className="relative min-w-[200px] flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar negócio…"
-              className="h-9 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/25" />
+              className="liquid-well h-10 w-full rounded-full border border-transparent pl-10 pr-4 text-sm outline-none placeholder:text-muted-foreground/80 focus:border-primary/50 focus:ring-2 focus:ring-primary/20" />
           </div>
           <select value={stageFilter} onChange={(e) => setStageFilter(e.target.value as LeadStatus | "todos")}
-            className="h-9 rounded-lg border border-border bg-background px-3 text-sm">
+            className="liquid-well h-10 rounded-full border border-transparent px-3.5 text-sm focus:border-primary/50 focus:outline-none">
             <option value="todos">Todos os estágios</option>
             {Object.entries(STAGE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
-          <span className="text-xs text-muted-foreground">{filtered.length}/{leads.length}</span>
+          <span className="px-2 text-xs font-medium text-muted-foreground tabular-nums">{filtered.length}/{leads.length}</span>
         </div>
 
         {isLoading ? (
           <div className="px-6 py-12 text-center text-sm text-muted-foreground">Carregando…</div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center">
-            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-muted text-muted-foreground"><Target className="h-6 w-6" /></div>
+            <div className="liquid-well grid h-14 w-14 place-items-center rounded-2xl text-muted-foreground"><Target className="h-6 w-6" /></div>
             <p className="text-sm font-medium">{leads.length === 0 ? "Nenhum negócio no funil" : "Nada encontrado com esses filtros"}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b border-border bg-surface-2/50 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
+            <table className="relative z-10 w-full text-sm">
+              <thead className="border-b border-border/60 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                 <tr>
-                  <th className="px-5 py-3 font-medium">Negócio</th>
-                  <th className="px-5 py-3 font-medium">Estágio</th>
-                  <th className="px-5 py-3 font-medium">Score</th>
-                  <th className="px-5 py-3 font-medium text-right">Valor</th>
+                  <th className="px-5 py-3.5 font-medium">Negócio</th>
+                  <th className="px-5 py-3.5 font-medium">Estágio</th>
+                  <th className="px-5 py-3.5 font-medium">Score</th>
+                  <th className="px-5 py-3.5 font-medium text-right">Valor</th>
                   <th />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="divide-y divide-border/50">
                 {filtered.map((l) => (
-                  <tr key={l.id} onClick={() => setSelectedId(l.id)} className="cursor-pointer transition hover:bg-surface-2/40">
-                    <td className="px-5 py-3">
+                  <tr key={l.id} onClick={() => setSelectedId(l.id)} className="liquid-well-hover cursor-pointer transition-colors">
+                    <td className="px-5 py-4">
                       <div className="font-medium">{l.empresa || l.nome}</div>
                       {l.empresa && <div className="text-xs text-muted-foreground">{l.nome}</div>}
                     </td>
@@ -124,7 +126,7 @@ function OportunidadesPage() {
                         value={l.status}
                         disabled={!canEdit}
                         onChange={(e) => changeStage(l.id, e.target.value as LeadStatus)}
-                        className="h-8 rounded-lg border border-border bg-background px-2 text-xs"
+                        className="liquid-well h-8 rounded-full border border-transparent px-3 text-xs font-medium focus:border-primary/50 focus:outline-none"
                       >
                         {Object.entries(STAGE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                       </select>
@@ -135,7 +137,7 @@ function OportunidadesPage() {
                       {canDelete && (
                         <div className="flex justify-end">
                           <Button variant="unstyled" size="unstyled" onClick={() => { if (confirm(`Excluir "${l.empresa || l.nome}"?`)) del.mutate(l.id as any); }}
-                            aria-label="Excluir negócio" className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-destructive/15 hover:text-destructive">
+                            aria-label="Excluir negócio" className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
                         </div>
@@ -148,6 +150,7 @@ function OportunidadesPage() {
           </div>
         )}
       </div>
+      </div>
 
       <LeadDetailDrawer lead={selected} startConverting={converting} onClose={() => { setSelectedId(null); setConverting(false); }} />
       <LostReasonPanel open={!!lostId} leadName={leads.find((l) => l.id === lostId)?.nome}
@@ -159,13 +162,13 @@ function OportunidadesPage() {
 
 function Kpi({ label, value, delta, icon: Icon }: { label: string; value: string; delta?: string; icon?: any }) {
   return (
-    <div className="rounded-2xl border border-border bg-surface-1 p-5 shadow-card transition hover:-translate-y-0.5 hover:border-primary/40">
-      <div className="flex items-center justify-between">
+    <div className="liquid-glass relative rounded-[24px] p-5 transition-transform hover:-translate-y-0.5">
+      <div className="relative z-10 flex items-center justify-between">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
         {Icon && <Icon className="h-4 w-4 text-primary" />}
       </div>
-      <div className="mt-2 flex items-baseline gap-2">
-        <span className="text-2xl font-semibold tracking-tight">{value}</span>
+      <div className="relative z-10 mt-2 flex items-baseline gap-2">
+        <span className="font-display text-2xl font-semibold tracking-tight tabular-nums">{value}</span>
         {delta && <span className="text-[11px] font-semibold text-success">{delta}</span>}
       </div>
     </div>
