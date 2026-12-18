@@ -9,6 +9,9 @@ import { FunnelViewSwitch } from "@/components/funnel-view-switch";
 import { LeadFormDialog } from "@/components/lead-form-dialog";
 import { LeadDetailDrawer } from "@/components/lead-detail-drawer";
 import { LostReasonPanel } from "@/components/lost-reason-panel";
+import { Checkbox } from "@/components/ui/checkbox";
+import { LeadBulkBar } from "@/components/lead-bulk-bar";
+import { selectionState, toggleAll, toggleId, visibleSelection } from "@/lib/leads/bulk-selection";
 import { useMyCommercialRole } from "@/hooks/use-commercial-role";
 import { useRealtimeSync } from "@/hooks/use-realtime";
 import { formatBRL } from "@/lib/mock-data";
@@ -57,6 +60,11 @@ function OportunidadesPage() {
     });
   }, [leads, query, stageFilter]);
 
+  const [picked, setPicked] = useState<Set<string>>(() => new Set());
+  const visibleIds = useMemo(() => filtered.map((l) => l.id), [filtered]);
+  const pickedIds = useMemo(() => visibleSelection(picked, visibleIds), [picked, visibleIds]);
+  const pickState = selectionState(picked, visibleIds);
+
   const valor = (l: LeadRow) => Number(l.valor_estimado || 0);
   const open = leads.filter((l) => l.status !== "fechado" && l.status !== "perdido");
   const pipelineOpen = open.reduce((a, l) => a + valor(l), 0);
@@ -70,6 +78,7 @@ function OportunidadesPage() {
       title="Funil de vendas"
       subtitle={`${open.length} em aberto · ${formatBRL(pipelineOpen)} em pipeline`}
       action={<div className="flex items-center gap-2"><FunnelViewSwitch current="lista" />{canEdit && <LeadFormDialog />}</div>}
+      floatingAction={<LeadBulkBar ids={pickedIds} onClear={() => setPicked(new Set())} />}
     >
       <div className="relative isolate">
       <div aria-hidden="true" className="liquid-aurora pointer-events-none absolute inset-0 -z-10" />
@@ -107,6 +116,16 @@ function OportunidadesPage() {
             <table className="relative z-10 w-full text-sm">
               <thead className="border-b border-border/60 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                 <tr>
+                  {canEdit && (
+                    <th className="w-10 py-3.5 pl-5">
+                      <Checkbox
+                        aria-label="Selecionar todos os negócios"
+                        checked={pickState === "all" ? true : pickState === "some" ? "indeterminate" : false}
+                        onCheckedChange={() => setPicked((prev) => toggleAll(prev, visibleIds))}
+                        className="border-border"
+                      />
+                    </th>
+                  )}
                   <th className="px-5 py-3.5 font-medium">Negócio</th>
                   <th className="px-5 py-3.5 font-medium">Estágio</th>
                   <th className="px-5 py-3.5 font-medium">Score</th>
@@ -116,7 +135,17 @@ function OportunidadesPage() {
               </thead>
               <tbody className="divide-y divide-border/50">
                 {filtered.map((l) => (
-                  <tr key={l.id} onClick={() => setSelectedId(l.id)} className="liquid-well-hover cursor-pointer transition-colors">
+                  <tr key={l.id} onClick={() => setSelectedId(l.id)} className={`liquid-well-hover cursor-pointer transition-colors ${picked.has(l.id) ? "bg-primary/5" : ""}`}>
+                    {canEdit && (
+                      <td className="w-10 py-4 pl-5" onClick={(e) => e.stopPropagation()}>
+                        <Checkbox
+                          aria-label={`Selecionar ${l.empresa || l.nome}`}
+                          checked={picked.has(l.id)}
+                          onCheckedChange={() => setPicked((prev) => toggleId(prev, l.id))}
+                          className="border-border"
+                        />
+                      </td>
+                    )}
                     <td className="px-5 py-4">
                       <div className="font-medium">{l.empresa || l.nome}</div>
                       {l.empresa && <div className="text-xs text-muted-foreground">{l.nome}</div>}

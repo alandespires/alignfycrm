@@ -21,6 +21,9 @@ import { useRealtimeSync } from "@/hooks/use-realtime";
 import { Trash2, Mail, Phone, Loader2, Inbox, Sparkles, Search, X } from "@/components/ui/icons";
 import { TableRowsSkeleton } from "@/components/skeletons";
 import { WhatsAppContactLink } from "@/components/whatsapp-contact-link";
+import { Checkbox } from "@/components/ui/checkbox";
+import { LeadBulkBar } from "@/components/lead-bulk-bar";
+import { selectionState, toggleAll, toggleId, visibleSelection } from "@/lib/leads/bulk-selection";
 
 export const Route = createFileRoute("/leads")({
   head: () => pageHead("Leads"),
@@ -99,6 +102,10 @@ function LeadsPage() {
   const [filters, setFilters] = useState<LeadFilters>(EMPTY_FILTERS);
   const filteredLeads = useMemo(() => applyLeadFilters(leads, filters), [leads, filters]);
   const activeFilterCount = countActiveFilters(filters);
+  const [picked, setPicked] = useState<Set<string>>(() => new Set());
+  const visibleIds = useMemo(() => filteredLeads.map((l) => l.id), [filteredLeads]);
+  const pickedIds = useMemo(() => visibleSelection(picked, visibleIds), [picked, visibleIds]);
+  const pickState = selectionState(picked, visibleIds);
   const novosSemana = leads.filter(
     (l) => Date.now() - new Date(l.created_at).getTime() < 7 * 864e5,
   ).length;
@@ -117,6 +124,7 @@ function LeadsPage() {
           <LeadFormDialog />
         </div>
       }
+      floatingAction={<LeadBulkBar ids={pickedIds} onClear={() => setPicked(new Set())} />}
     >
       <div className="relative isolate">
       <div aria-hidden="true" className="liquid-aurora pointer-events-none absolute inset-0 -z-10" />
@@ -213,6 +221,14 @@ function LeadsPage() {
             <table className="relative z-10 w-full text-sm">
               <thead className="border-b border-border/60">
                 <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground">
+                  <th className="w-10 py-3.5 pl-5">
+                    <Checkbox
+                      aria-label="Selecionar todos os leads"
+                      checked={pickState === "all" ? true : pickState === "some" ? "indeterminate" : false}
+                      onCheckedChange={() => setPicked((prev) => toggleAll(prev, visibleIds))}
+                      className="border-border"
+                    />
+                  </th>
                   <th className="px-5 py-3.5 font-medium">Lead</th>
                   <th className="px-5 py-3.5 font-medium">Empresa</th>
                   <th className="px-5 py-3.5 font-medium">Contato</th>
@@ -231,8 +247,16 @@ function LeadsPage() {
                     <tr
                       key={l.id}
                       onClick={() => setSelected(l)}
-                      className="liquid-well-hover cursor-pointer transition-colors"
+                      className={`liquid-well-hover cursor-pointer transition-colors ${picked.has(l.id) ? "bg-primary/5" : ""}`}
                     >
+                      <td className="w-10 py-4 pl-5" onClick={(e) => e.stopPropagation()}>
+                        <Checkbox
+                          aria-label={`Selecionar ${l.nome}`}
+                          checked={picked.has(l.id)}
+                          onCheckedChange={() => setPicked((prev) => toggleId(prev, l.id))}
+                          className="border-border"
+                        />
+                      </td>
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
                           <div className="liquid-well grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-semibold text-foreground">

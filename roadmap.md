@@ -28,3 +28,7 @@
 - [ ] Implementar busca real de registros no Cmd+K.
 - [ ] Completar semântica e metadados das rotas de conteúdo.
 - [ ] Validar desktop, mobile, teclado, falhas e build.
+
+## Ações em massa
+- [x] Seleção múltipla com barra flutuante (mover etapa, marcar como perdido, excluir) em Leads e na Lista do Funil.
+- [ ] Seleção múltipla nos cartões do Kanban.

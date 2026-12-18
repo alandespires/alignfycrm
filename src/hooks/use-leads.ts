@@ -3,7 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { requireTenantId, getActiveTenantId } from "@/contexts/tenant-context";
 import { toast } from "sonner";
 import type { LeadImportValue } from "@/lib/leads/csv-import";
-import { runStageAutomation, STAGE_NEXT_TASK } from "@/lib/stage-automation";
+import { runStageAutomation, STAGE_LABEL, STAGE_NEXT_TASK } from "@/lib/stage-automation";
+import { BULK_STAGES, chunkIds } from "@/lib/leads/bulk-selection";
 
 export type LeadStatus =
   | "novo"
@@ -196,5 +197,59 @@ export function useImportLeads() {
       toast.success(`${count} lead${count === 1 ? "" : "s"} importado${count === 1 ? "" : "s"}`);
     },
     onError: (error: any) => toast.error(error.message ?? "Erro ao importar leads"),
+  });
+}
+
+const plural = (n: number) => `${n} lead${n === 1 ? "" : "s"}`;
+
+/** Moves many leads to one stage; each one gets the same history note and next task as a single move. */
+export function useBulkMoveLeads() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ ids, status, motivo_perda }: { ids: string[]; status: LeadStatus; motivo_perda?: string }) => {
+      if (!BULK_STAGES.includes(status)) throw new Error("Feche os negócios um a um para criar cada cliente");
+      const moved: string[] = [];
+      for (const part of chunkIds(ids)) {
+        const { data, error } = await supabase
+          .from("leads")
+          .update(motivo_perda ? { status, motivo_perda } : { status })
+          .in("id", part)
+          .neq("status", status)
+          .select("id");
+        if (error) throw error;
+        moved.push(...(data ?? []).map((row) => row.id));
+      }
+      await Promise.all(moved.map((id) => runStageAutomation(id, status, motivo_perda)));
+      return { moved: moved.length, status };
+    },
+    onSuccess: ({ moved, status }) => {
+      qc.invalidateQueries({ queryKey: ["leads"] });
+      qc.invalidateQueries({ queryKey: ["activities"] });
+      qc.invalidateQueries({ queryKey: ["tasks"] });
+      if (moved === 0) toast.info("Os leads selecionados já estavam nessa etapa");
+      else toast.success(`${plural(moved)} em ${STAGE_LABEL[status]}`);
+    },
+    onError: (e: Error) => toast.error(e.message || "Erro ao mover leads"),
+  });
+}
+
+export function useBulkDeleteLeads() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (ids: string[]) => {
+      let removed = 0;
+      for (const part of chunkIds(ids)) {
+        const { data, error } = await supabase.from("leads").delete().in("id", part).select("id");
+        if (error) throw error;
+        removed += data?.length ?? 0;
+      }
+      if (removed === 0) throw new Error("Você não tem permissão para remover esses leads");
+      return removed;
+    },
+    onSuccess: (removed) => {
+      qc.invalidateQueries({ queryKey: ["leads"] });
+      toast.success(`${plural(removed)} removido${removed === 1 ? "" : "s"}`);
+    },
+    onError: (e: Error) => toast.error(e.message || "Erro ao remover leads"),
   });
 }
