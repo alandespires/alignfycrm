@@ -2,6 +2,7 @@ import { pageHead } from "@/lib/page-head";
 import { Button } from "@/components/ui/button";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { FINANCE_AREAS, financeAreaOf, parseFinanceTab, type FinanceAreaId, type FinanceTab } from "@/lib/finance-tabs";
 import { AppShell, PrimaryButton, StatusPill } from "@/components/app-shell";
 import { AlignPanel, AlignPanelFooter } from "@/components/align-panel";
 import {
@@ -34,55 +35,76 @@ const brl = (n: number) => (privacyHidden ? "•••••" : brlRaw(n));
 export const Route = createFileRoute("/financeiro")({
   head: () => pageHead("Financeiro"),
   validateSearch: (search: Record<string, unknown>) => ({
-    tab: (search.tab as Tab | undefined) ?? undefined,
+    tab: search["tab"] === undefined ? undefined : parseFinanceTab(search["tab"]),
   }),
   component: FinanceiroPage,
 });
 
-type Tab = "dashboard" | "receber" | "pagar" | "fluxo" | "parcelas" | "assinaturas" | "inadimplencia" | "comissoes" | "relatorios";
+type Tab = FinanceTab;
 
-const TABS: { id: Tab; label: string; icon: any }[] = [
-  { id: "dashboard", label: "Dashboard", icon: Wallet },
-  { id: "receber", label: "A receber", icon: TrendingUp },
-  { id: "pagar", label: "A pagar", icon: TrendingDown },
-  { id: "fluxo", label: "Fluxo", icon: Activity },
-  { id: "parcelas", label: "Parcelas", icon: Layers },
-  { id: "assinaturas", label: "Assinaturas", icon: Repeat },
-  { id: "inadimplencia", label: "Inadimplência", icon: AlertTriangle },
-  { id: "comissoes", label: "Comissões", icon: Award },
-  { id: "relatorios", label: "Relatórios", icon: FileBarChart },
-];
+const AREA_ICON: Record<FinanceAreaId, any> = { visao: Wallet, contas: Receipt, recorrencia: Repeat };
+const VIEW_ICON: Record<Tab, any> = {
+  dashboard: Wallet, fluxo: Activity, relatorios: FileBarChart,
+  receber: TrendingUp, pagar: TrendingDown, parcelas: Layers, inadimplencia: AlertTriangle,
+  assinaturas: Repeat, comissoes: Award,
+};
 
 function FinanceiroPage() {
   const search = Route.useSearch();
-  const [tab, setTab] = useState<Tab>(search.tab ?? "dashboard");
-  useEffect(() => { if (search.tab && search.tab !== tab) setTab(search.tab); }, [search.tab]);
+  const navigate = Route.useNavigate();
+  const tab: Tab = search.tab ?? "dashboard";
+  const area = financeAreaOf(tab);
+  const setTab = (next: Tab) => void navigate({ to: ".", search: { tab: next }, replace: true });
   const { hidden, toggle: togglePrivacy } = usePrivacyMode();
   privacyHidden = hidden;
 
   return (
     <AppShell title="Financeiro" subtitle="Receitas, despesas e cobranças">
-      <div className="mb-6 flex items-center gap-3">
-      <div role="tablist" aria-label="Visões financeiras" className="flex flex-1 gap-1 overflow-x-auto border-b border-border pb-2">
-        {TABS.map(({ id, label, icon: Icon }) => {
+      <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <div className="min-w-0 overflow-x-auto">
+          <div role="tablist" aria-label="Áreas do Financeiro" className="liquid-glass relative inline-flex items-center gap-0.5 rounded-full p-1">
+            {FINANCE_AREAS.map(({ id, label, views }) => {
+              const active = area.id === id;
+              const Icon = AREA_ICON[id];
+              return (
+                <Button variant="unstyled" size="unstyled"
+                  key={id}
+                  role="tab" aria-selected={active}
+                  onClick={() => { if (!active) setTab(views[0]!.id); }}
+                  className={[
+                    "relative z-10 inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors",
+                    active ? "liquid-well text-foreground" : "text-muted-foreground hover:text-foreground",
+                  ].join(" ")}
+                >
+                  <Icon className="h-4 w-4" />
+                  {label}
+                </Button>
+              );
+            })}
+          </div>
+        </div>
+        <PrivacyToggle hidden={hidden} onToggle={togglePrivacy} />
+      </div>
+
+      <div role="group" aria-label={`Visões de ${area.label}`} className="mb-6 flex gap-1.5 overflow-x-auto pb-1">
+        {area.views.map(({ id, label }) => {
           const active = tab === id;
+          const Icon = VIEW_ICON[id];
           return (
             <Button variant="unstyled" size="unstyled"
               key={id}
-              role="tab" aria-selected={active}
+              aria-pressed={active}
               onClick={() => setTab(id)}
               className={[
-                "inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors",
-                active ? "bg-primary/15 text-foreground" : "text-muted-foreground hover:bg-surface-2 hover:text-foreground",
+                "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
+                active ? "border-primary/40 bg-primary/10 text-foreground" : "border-transparent text-muted-foreground hover:bg-surface-2 hover:text-foreground",
               ].join(" ")}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-3.5 w-3.5" />
               {label}
             </Button>
           );
         })}
-      </div>
-      <PrivacyToggle hidden={hidden} onToggle={togglePrivacy} />
       </div>
 
       {tab === "dashboard" && <DashboardTab />}
