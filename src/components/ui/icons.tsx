@@ -56,6 +56,7 @@ export {
   Filter,
   Flag,
   Flame,
+  Folder,
   FolderPlus,
   GitBranch,
   Globe,

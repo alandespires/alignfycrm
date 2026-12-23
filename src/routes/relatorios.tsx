@@ -1,13 +1,13 @@
 import { pageHead } from "@/lib/page-head";
 import { Button } from "@/components/ui/button";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import {
   BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid,
   AreaChart, Area, LineChart, Line,
 } from "recharts";
-import { Loader2, TrendingUp, Target, DollarSign, Trophy } from "@/components/ui/icons";
+import { TrendingUp, Target, DollarSign, Trophy, Users, Kanban } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { KpiSkeleton } from "@/components/skeletons";
 import { useLeads } from "@/hooks/use-leads";
@@ -61,18 +61,25 @@ function useSellersRanking() {
 
 function KpiTile({ label, value, icon: Icon, hint }: { label: string; value: string; icon: any; hint?: string }) {
   return (
-    <div className="rounded-2xl border border-border bg-surface-2 p-5 shadow-card">
-      <div className="flex items-start justify-between">
-        <div className="grid h-9 w-9 place-items-center rounded-lg bg-primary/15 text-primary">
-          <Icon className="h-4 w-4" />
-        </div>
+    <div className="liquid-glass relative rounded-[24px] p-5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
+        <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
       </div>
-      <div className="mt-4 text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className="mt-1 text-2xl font-semibold tabular-nums">{value}</div>
+      <div className="mt-2 font-display text-3xl font-semibold tracking-tight tabular-nums">{value}</div>
       {hint && <p className="mt-1 text-[11px] text-muted-foreground">{hint}</p>}
     </div>
   );
 }
+
+const TOOLTIP_STYLE = {
+  background: "var(--popover)",
+  color: "var(--popover-foreground)",
+  border: "1px solid var(--border)",
+  borderRadius: 14,
+  fontSize: 12,
+  boxShadow: "var(--lg-shadow)",
+} as const;
 
 type PeriodKey = "7" | "30" | "90" | "all";
 const PERIODS: { id: PeriodKey; label: string }[] = [
@@ -157,14 +164,14 @@ function RelatoriosPage() {
       title="Relatórios"
       subtitle="Performance comercial em tempo real"
       action={
-        <div className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-surface-2 p-1">
+        <div className="liquid-glass relative flex flex-wrap items-center gap-1 rounded-full p-1">
           {PERIODS.map((p) => (
             <Button variant="unstyled" size="unstyled"
               key={p.id}
               onClick={() => setPeriod(p.id)}
               className={[
-                "rounded-md px-2.5 py-1 text-[11px] font-semibold transition",
-                period === p.id ? "bg-primary text-primary-foreground shadow-glow" : "text-muted-foreground hover:text-foreground",
+                "relative z-10 rounded-full px-3 py-1 text-[11px] font-medium transition",
+                period === p.id ? "liquid-well text-foreground" : "text-muted-foreground hover:text-foreground",
               ].join(" ")}
             >
               {p.label}
@@ -184,10 +191,28 @@ function RelatoriosPage() {
         </div>
       )}
 
+      {!isLoading && (leads.data ?? []).length === 0 && (
+        <div className="liquid-glass relative mt-5 grid place-items-center rounded-[28px] px-6 py-12 text-center">
+          <div className="liquid-well mb-4 grid h-14 w-14 place-items-center rounded-2xl text-muted-foreground">
+            <TrendingUp className="h-6 w-6" />
+          </div>
+          <h3 className="font-display text-lg font-semibold tracking-tight">Ainda não há dados para mostrar</h3>
+          <p className="mt-1 max-w-sm text-sm text-muted-foreground">Os relatórios se preenchem sozinhos conforme os leads entram e avançam no Funil.</p>
+          <div className="relative z-10 mt-5 flex flex-wrap justify-center gap-2">
+            <Link to="/leads" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90">
+              <Users className="h-4 w-4" /> Cadastrar leads
+            </Link>
+            <Link to="/pipeline" className="liquid-well liquid-well-hover inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-foreground">
+              <Kanban className="h-4 w-4" /> Abrir Funil
+            </Link>
+          </div>
+        </div>
+      )}
+
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         {/* Funil */}
-        <div className="rounded-2xl border border-border bg-surface-2 p-5 shadow-card">
-          <h3 className="text-base font-semibold">Funil de conversão</h3>
+        <div className="liquid-glass relative rounded-[28px] p-5">
+          <h3 className="font-display text-base font-semibold tracking-tight">Funil de conversão</h3>
           <p className="text-xs text-muted-foreground">Volume de leads por estágio</p>
           <div className="mt-4 h-72">
             {isLoading ? (
@@ -195,10 +220,10 @@ function RelatoriosPage() {
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={funnel} layout="vertical" margin={{ left: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="oklch(1 0 0 / 0.05)" />
-                  <XAxis type="number" stroke="oklch(0.55 0 0)" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis dataKey="name" type="category" stroke="oklch(0.65 0 0)" fontSize={11} tickLine={false} axisLine={false} width={70} />
-                  <Tooltip contentStyle={{ background: "oklch(0.18 0 0)", border: "1px solid oklch(0.27 0 0)", borderRadius: 12, fontSize: 12 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis type="number" stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} />
+                  <YAxis dataKey="name" type="category" stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} width={70} />
+                  <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "var(--lg-well)" }} />
                   <Bar dataKey="leads" radius={[0, 6, 6, 0]}>
                     {funnel.map((f, i) => (
                       <Bar key={i} dataKey="leads" fill={f.color} />
@@ -211,8 +236,8 @@ function RelatoriosPage() {
         </div>
 
         {/* Receita mensal */}
-        <div className="rounded-2xl border border-border bg-surface-2 p-5 shadow-card">
-          <h3 className="text-base font-semibold">Receita mensal</h3>
+        <div className="liquid-glass relative rounded-[28px] p-5">
+          <h3 className="font-display text-base font-semibold tracking-tight">Receita mensal</h3>
           <p className="text-xs text-muted-foreground">Previsto vs. fechado (últimos 7 meses, R$ mil)</p>
           <div className="mt-4 h-72">
             {revenue.isLoading ? (
@@ -230,10 +255,10 @@ function RelatoriosPage() {
                       <stop offset="100%" stopColor="oklch(0.72 0.21 142)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="oklch(1 0 0 / 0.05)" />
-                  <XAxis dataKey="month" stroke="oklch(0.65 0 0)" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis stroke="oklch(0.55 0 0)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}k`} />
-                  <Tooltip contentStyle={{ background: "oklch(0.18 0 0)", border: "1px solid oklch(0.27 0 0)", borderRadius: 12, fontSize: 12 }} formatter={(v: number) => `R$ ${v}k`} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="month" stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} />
+                  <YAxis stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}k`} />
+                  <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "var(--lg-well)" }} formatter={(v: number) => `R$ ${v}k`} />
                   <Area type="monotone" dataKey="previsto" stroke="oklch(0.685 0.175 45)" strokeWidth={2.5} fill="url(#rg1)" />
                   <Area type="monotone" dataKey="fechado" stroke="oklch(0.72 0.21 142)" strokeWidth={2.5} fill="url(#rg2)" />
                 </AreaChart>
@@ -243,8 +268,8 @@ function RelatoriosPage() {
         </div>
 
         {/* Taxa de fechamento por mês (linha) */}
-        <div className="rounded-2xl border border-border bg-surface-2 p-5 shadow-card">
-          <h3 className="text-base font-semibold">Conversão prevista vs. fechada</h3>
+        <div className="liquid-glass relative rounded-[28px] p-5">
+          <h3 className="font-display text-base font-semibold tracking-tight">Conversão prevista vs. fechada</h3>
           <p className="text-xs text-muted-foreground">Acompanhamento do desempenho mensal</p>
           <div className="mt-4 h-64">
             {revenue.isLoading ? (
@@ -255,10 +280,10 @@ function RelatoriosPage() {
                   month: r.month,
                   taxa: r.previsto > 0 ? Math.round((r.fechado / r.previsto) * 100) : 0,
                 }))}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="oklch(1 0 0 / 0.05)" />
-                  <XAxis dataKey="month" stroke="oklch(0.65 0 0)" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis stroke="oklch(0.55 0 0)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}%`} />
-                  <Tooltip contentStyle={{ background: "oklch(0.18 0 0)", border: "1px solid oklch(0.27 0 0)", borderRadius: 12, fontSize: 12 }} formatter={(v: number) => `${v}%`} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="month" stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} />
+                  <YAxis stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}%`} />
+                  <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "var(--lg-well)" }} formatter={(v: number) => `${v}%`} />
                   <Line type="monotone" dataKey="taxa" stroke="oklch(0.72 0.21 142)" strokeWidth={2.5} dot={{ r: 3 }} />
                 </LineChart>
               </ResponsiveContainer>
@@ -267,14 +292,14 @@ function RelatoriosPage() {
         </div>
 
         {/* Ranking de vendedores */}
-        <div className="rounded-2xl border border-border bg-surface-2 p-5 shadow-card">
-          <h3 className="text-base font-semibold">Ranking de vendedores</h3>
+        <div className="liquid-glass relative rounded-[28px] p-5">
+          <h3 className="font-display text-base font-semibold tracking-tight">Ranking de vendedores</h3>
           <p className="text-xs text-muted-foreground">Top fechadores por receita</p>
           <div className="mt-4">
             {ranking.isLoading ? (
               <ul className="space-y-2">
                 {[0,1,2,3].map((i) => (
-                  <li key={i} className="flex items-center gap-3 rounded-lg border border-border bg-surface-1 p-3">
+                  <li key={i} className="liquid-well flex items-center gap-3 rounded-2xl p-3">
                     <Skeleton className="h-8 w-8 rounded-md" />
                     <div className="flex-1 space-y-1.5">
                       <Skeleton className="h-3 w-2/3" />
@@ -285,13 +310,16 @@ function RelatoriosPage() {
                 ))}
               </ul>
             ) : (ranking.data ?? []).length === 0 ? (
-              <div className="rounded-lg border border-dashed border-border p-8 text-center text-xs text-muted-foreground">
-                Nenhum negócio fechado ainda.
+              <div className="relative z-10 grid place-items-center gap-3 px-4 py-8 text-center">
+                <p className="text-sm text-muted-foreground">Nenhum negócio fechado ainda.</p>
+                <Link to="/pipeline" className="liquid-well liquid-well-hover inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-foreground">
+                  <Kanban className="h-3.5 w-3.5" /> Abrir Funil
+                </Link>
               </div>
             ) : (
               <ul className="space-y-2">
                 {(ranking.data ?? []).map((r, i) => (
-                  <li key={i} className="flex items-center gap-3 rounded-lg border border-border bg-surface-1 p-3">
+                  <li key={i} className="liquid-well flex items-center gap-3 rounded-2xl p-3">
                     <div className={`grid h-8 w-8 place-items-center rounded-md text-xs font-bold ${
                       i === 0 ? "bg-warning/20 text-warning" : i === 1 ? "bg-surface-3 text-foreground" : i === 2 ? "bg-primary/15 text-primary" : "bg-surface-3 text-muted-foreground"
                     }`}>{i + 1}</div>
@@ -308,23 +336,26 @@ function RelatoriosPage() {
         </div>
 
         {/* Origem dos melhores leads */}
-        <div className="rounded-2xl border border-border bg-surface-2 p-5 shadow-card lg:col-span-2">
+        <div className="liquid-glass relative rounded-[28px] p-5 lg:col-span-2">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-base font-semibold">Origem dos melhores leads</h3>
+              <h3 className="font-display text-base font-semibold tracking-tight">Origem dos melhores leads</h3>
               <p className="text-xs text-muted-foreground">Onde nascem os leads que mais convertem em receita</p>
             </div>
             <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Top 6</span>
           </div>
           <div className="mt-4">
             {bestOrigins.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-border p-8 text-center text-xs text-muted-foreground">
-                Cadastre a origem dos leads para começar a ver este ranking.
+              <div className="relative z-10 grid place-items-center gap-3 px-4 py-8 text-center">
+                <p className="text-sm text-muted-foreground">Cadastre a origem dos leads para ver este ranking.</p>
+                <Link to="/leads" className="liquid-well liquid-well-hover inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-foreground">
+                  <Users className="h-3.5 w-3.5" /> Ir para Leads
+                </Link>
               </div>
             ) : (
               <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                 {bestOrigins.map((o, i) => (
-                  <li key={o.origem} className="rounded-lg border border-border bg-surface-1 p-3">
+                  <li key={o.origem} className="liquid-well rounded-2xl p-3">
                     <div className="flex items-center gap-2">
                       <div className={`grid h-7 w-7 place-items-center rounded-md text-[11px] font-bold ${i === 0 ? "bg-warning/20 text-warning" : i === 1 ? "bg-primary/15 text-primary" : "bg-surface-3 text-muted-foreground"}`}>{i + 1}</div>
                       <div className="min-w-0 flex-1 truncate text-sm font-semibold">{o.origem}</div>

@@ -8,7 +8,7 @@ import { useProposals, useUpsertProposal, useDeleteProposal, type ProposalRow, t
 import { useMyCommercialRole } from "@/hooks/use-commercial-role";
 import { useRealtimeSync } from "@/hooks/use-realtime";
 import { formatBRL } from "@/lib/mock-data";
-import { FileText, Plus, Pencil, Trash2, Search, X, Send, CheckCircle2 } from "@/components/ui/icons";
+import { FileText, Plus, Pencil, Trash2, Search, Filter, Send, CheckCircle2 } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { useLeads, type LeadRow } from "@/hooks/use-leads";
 import { LeadDetailDrawer } from "@/components/lead-detail-drawer";
@@ -78,29 +78,36 @@ function PropostasPage() {
         <Kpi label="Pendentes" value={String(pendentes)} />
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-border bg-surface-1 shadow-card">
-        <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
+      <div className="liquid-glass relative overflow-hidden rounded-[28px]">
+        <div className="relative z-10 flex flex-wrap items-center gap-2 p-2.5">
           <div className="relative flex-1 min-w-[200px]">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar proposta…"
-              className="h-9 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/25" />
+              aria-label="Buscar proposta"
+              className="liquid-well h-10 w-full rounded-full border border-transparent pl-10 pr-3 text-sm placeholder:text-muted-foreground/80 focus:border-primary/50 focus:outline-hidden focus:ring-2 focus:ring-primary/20" />
           </div>
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 rounded-lg border border-border bg-background px-3 text-sm">
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Situação"
+            className="liquid-well h-10 rounded-full border border-transparent px-3.5 text-xs font-medium focus:border-primary/50 focus:outline-hidden">
             <option value="todos">Todos os status</option>
             {Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
-          <span className="text-xs text-muted-foreground">{filtered.length}/{proposals.length}</span>
+          <span className="px-2 text-xs tabular-nums text-muted-foreground">{filtered.length} de {proposals.length}</span>
         </div>
 
         {isLoading ? (
           <div className="px-6 py-12 text-center text-sm text-muted-foreground">Carregando…</div>
         ) : filtered.length === 0 ? (
-          <EmptyState icon={FileText} label={proposals.length === 0 ? "Nenhuma proposta ainda" : "Nada encontrado"}
-            cta={canEdit ? { label: "Criar primeira", onClick: () => setEditing({ titulo: "", valor: 0, status: "rascunho" }) } : undefined} />
+          proposals.length === 0 ? (
+            <EmptyState icon={FileText} label="Nenhuma proposta ainda" hint="Crie a primeira e acompanhe envio, aceite e valor fechado aqui."
+              {...(canEdit ? { cta: { label: "Nova proposta", icon: Plus, primary: true, onClick: () => setEditing({ titulo: "", valor: 0, status: "rascunho" }) } } : {})} />
+          ) : (
+            <EmptyState icon={Search} label="Nenhuma proposta corresponde aos filtros"
+              cta={{ label: "Limpar filtros", icon: Filter, onClick: () => { setQuery(""); setStatusFilter("todos"); } }} />
+          )
         ) : (
-          <table className="w-full text-sm">
-            <thead className="border-b border-border bg-surface-2/50 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
+          <div className="relative z-10 overflow-x-auto">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead className="text-left text-[11px] font-medium text-muted-foreground">
               <tr>
                 <th className="px-5 py-3 font-medium">Título</th>
                 <th className="px-5 py-3 font-medium">Lead</th>
@@ -110,9 +117,9 @@ function PropostasPage() {
                 <th />
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-border/60">
               {filtered.map((p) => (
-                <tr key={p.id} className="transition hover:bg-surface-2/40">
+                <tr key={p.id} className="liquid-well-hover transition-colors">
                   <td className="px-5 py-3 font-medium">{p.titulo}</td>
                   <td className="px-5 py-3 text-muted-foreground">{p.lead_id ? (leadById.get(p.lead_id)?.empresa || leadById.get(p.lead_id)?.nome || "—") : "—"}</td>
                   <td className="px-5 py-3"><StatusPill tone={STATUS_TONE(p.status)}>{STATUS_LABEL[p.status] ?? p.status}</StatusPill></td>
@@ -120,14 +127,15 @@ function PropostasPage() {
                   <td className="px-5 py-3 text-right font-semibold tabular-nums">{formatBRL(Number(p.valor || 0))}</td>
                   <td className="px-5 py-3">
                     <div className="flex justify-end gap-1">
-                      {canEdit && <Button variant="unstyled" size="unstyled" onClick={() => setEditing(p)} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-surface-3 hover:text-foreground"><Pencil className="h-3.5 w-3.5" /></Button>}
-                      {canDelete && <Button variant="unstyled" size="unstyled" onClick={() => { if (confirm(`Excluir "${p.titulo}"?`)) del.mutate(p.id); }} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-destructive/15 hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /></Button>}
+                      {canEdit && <Button variant="unstyled" size="unstyled" onClick={() => setEditing(p)} aria-label="Editar proposta" className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:text-foreground"><Pencil className="h-3.5 w-3.5" /></Button>}
+                      {canDelete && <Button variant="unstyled" size="unstyled" onClick={() => { if (confirm(`Excluir "${p.titulo}"?`)) del.mutate(p.id); }} aria-label="Excluir proposta" className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-destructive/15 hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /></Button>}
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
 
@@ -154,25 +162,33 @@ function PropostasPage() {
 
 function Kpi({ label, value, delta, icon: Icon }: { label: string; value: string; delta?: string; icon?: any }) {
   return (
-    <div className="rounded-2xl border border-border bg-surface-1 p-5 shadow-card transition hover:-translate-y-0.5 hover:border-primary/40">
+    <div className="liquid-glass relative rounded-[24px] p-5">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
-        {Icon && <Icon className="h-4 w-4 text-primary" />}
+        <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
+        {Icon && <Icon className="h-4 w-4 text-muted-foreground" />}
       </div>
-      <div className="mt-2 flex items-baseline gap-2">
-        <span className="text-2xl font-semibold tracking-tight">{value}</span>
+      <div className="mt-2 flex flex-wrap items-baseline gap-2">
+        <span className="font-display text-3xl font-semibold tracking-tight tabular-nums">{value}</span>
         {delta && <span className="text-[11px] font-semibold text-success">{delta}</span>}
       </div>
     </div>
   );
 }
 
-function EmptyState({ icon: Icon, label, cta }: { icon: any; label: string; cta?: { label: string; onClick: () => void } }) {
+function EmptyState({ icon: Icon, label, hint, cta }: { icon: any; label: string; hint?: string; cta?: { label: string; icon: any; primary?: boolean; onClick: () => void } }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center">
-      <div className="grid h-12 w-12 place-items-center rounded-2xl bg-muted text-muted-foreground"><Icon className="h-6 w-6" /></div>
-      <p className="text-sm font-medium">{label}</p>
-      {cta && <Button variant="unstyled" size="unstyled" onClick={cta.onClick} className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90"><Plus className="h-3.5 w-3.5" /> {cta.label}</Button>}
+    <div className="relative z-10 flex flex-col items-center justify-center px-6 py-16 text-center">
+      <div className="liquid-well mb-4 grid h-14 w-14 place-items-center rounded-2xl text-muted-foreground"><Icon className="h-6 w-6" /></div>
+      <h3 className="font-display text-lg font-semibold tracking-tight">{label}</h3>
+      {hint && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{hint}</p>}
+      {cta && (
+        <Button variant="unstyled" size="unstyled" onClick={cta.onClick}
+          className={cta.primary
+            ? "mt-5 inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90"
+            : "liquid-well liquid-well-hover mt-4 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-foreground"}>
+          <cta.icon className="h-3.5 w-3.5" /> {cta.label}
+        </Button>
+      )}
     </div>
   );
 }

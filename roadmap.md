@@ -37,3 +37,6 @@
 - [x] Cartões do Kanban só com empresa, próximo passo, valor e dias na etapa.
 - [x] Filtros rápidos por responsável, origem, previsão, pontuação e parados, guardados no endereço da página.
 - [ ] Levar os mesmos filtros para a Lista do Funil.
+
+## Visual do Início nas demais telas
+- [x] Tarefas, Propostas e Relatórios com painéis de vidro, telas vazias com primeiro passo e "Limpar filtros".

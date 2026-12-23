@@ -7,7 +7,7 @@ import { AlignPanel, AlignPanelFooter } from "@/components/align-panel";
 import { useTasks, useToggleTask, useDeleteTask, useCreateTask, type TaskPriority, type TaskRow, type TaskStatus, TASK_STATUS_LABEL } from "@/hooks/use-tasks";
 import { useLeads } from "@/hooks/use-leads";
 import { useProjects } from "@/hooks/use-projects";
-import { Plus, Calendar, CheckCircle2, Circle, Loader2, Trash2, Inbox, X, Search, LayoutGrid, List, AlertCircle, TrendingUp, Clock, ListChecks } from "@/components/ui/icons";
+import { Plus, Calendar, CheckCircle2, Circle, Loader2, Trash2, Inbox, Search, Folder, Target, Filter, LayoutGrid, List, AlertCircle, TrendingUp, Clock, ListChecks } from "@/components/ui/icons";
 import { TaskGroupsSkeleton } from "@/components/skeletons";
 import { TaskDetailDrawer } from "@/components/task-detail-drawer";
 
@@ -114,6 +114,11 @@ function TarefasPage() {
     });
   }, [tasks, query, fPrioridade, fPrazo, fLead, fProject]);
 
+  const hasFilters = query.trim() !== "" || fPrioridade !== "todas" || fPrazo !== "todos" || fLead !== "todos" || fProject !== "todos";
+  function clearFilters() {
+    setQuery(""); setFPrioridade("todas"); setFPrazo("todos"); setFLead("todos"); setFProject("todos");
+  }
+
   const ativas = filteredTasks.filter((t) => t.status !== "concluida" && t.status !== "cancelada");
   const concluidas = filteredTasks.filter((t) => t.status === "concluida");
 
@@ -121,11 +126,11 @@ function TarefasPage() {
     <AppShell title="Tarefas" subtitle={`${metrics.ativas} ativas · ${metrics.throughput} concluídas/sem`}
       action={
         <div className="flex items-center gap-2">
-          <div className="hidden md:flex rounded-lg border border-border bg-surface-1 p-0.5">
-            <Button variant="unstyled" size="unstyled" onClick={() => setView("lista")} className={["inline-flex h-7 items-center gap-1.5 rounded px-2 text-[11px] font-medium", view === "lista" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"].join(" ")}>
+          <div className="liquid-glass relative hidden rounded-full p-1 md:flex">
+            <Button variant="unstyled" size="unstyled" onClick={() => setView("lista")} className={["relative z-10 inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[11px] font-medium", view === "lista" ? "liquid-well text-foreground" : "text-muted-foreground hover:text-foreground"].join(" ")}>
               <List className="h-3 w-3" /> Lista
             </Button>
-            <Button variant="unstyled" size="unstyled" onClick={() => setView("kanban")} className={["inline-flex h-7 items-center gap-1.5 rounded px-2 text-[11px] font-medium", view === "kanban" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"].join(" ")}>
+            <Button variant="unstyled" size="unstyled" onClick={() => setView("kanban")} className={["relative z-10 inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[11px] font-medium", view === "kanban" ? "liquid-well text-foreground" : "text-muted-foreground hover:text-foreground"].join(" ")}>
               <LayoutGrid className="h-3 w-3" /> Kanban
             </Button>
           </div>
@@ -134,20 +139,21 @@ function TarefasPage() {
       }>
 
       {/* Métricas */}
-      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <MetricCard icon={ListChecks} label="Ativas" value={metrics.ativas} />
         <MetricCard icon={AlertCircle} label="Atrasadas" value={metrics.atrasadas} tone="danger" />
         <MetricCard icon={Calendar} label="Hoje" value={metrics.hoje} tone="warn" />
         <MetricCard icon={Clock} label="Próx. 7 dias" value={metrics.semana} />
-        <MetricCard icon={TrendingUp} label="Throughput/sem" value={metrics.throughput} tone="success" />
+        <MetricCard icon={TrendingUp} label="Concluídas (7 dias)" value={metrics.throughput} tone="success" />
       </div>
 
       {/* Filtros */}
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div className="liquid-glass relative mb-4 flex flex-wrap items-center gap-2 rounded-[22px] p-2.5">
         <div className="relative min-w-[200px] max-w-sm flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar tarefa..."
-            className="h-10 w-full rounded-lg border border-border bg-surface-1 pl-9 pr-3 text-sm focus:border-primary/60 focus:outline-none" />
+            aria-label="Buscar tarefa"
+            className="liquid-well h-10 w-full rounded-full border border-transparent pl-9 pr-3 text-sm placeholder:text-muted-foreground/80 focus:border-primary/50 focus:outline-hidden focus:ring-2 focus:ring-primary/20" />
         </div>
         <select value={fPrioridade} onChange={(e) => setFPrioridade(e.target.value as any)} className={selectCls}>
           <option value="todas">Toda prioridade</option>
@@ -171,12 +177,19 @@ function TarefasPage() {
           <option value="sem_lead">Sem lead</option>
           {leads.map((l) => <option key={l.id} value={l.id}>{l.empresa || l.nome}</option>)}
         </select>
-        <span className="ml-auto text-xs text-muted-foreground tabular-nums">{filteredTasks.length} de {tasks.length}</span>
+        {hasFilters && (
+          <Button variant="unstyled" size="unstyled" onClick={clearFilters} className="liquid-well liquid-well-hover relative z-10 inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium text-muted-foreground hover:text-foreground">
+            <Filter className="h-3.5 w-3.5" /> Limpar filtros
+          </Button>
+        )}
+        <span className="ml-auto pr-2 text-xs text-muted-foreground tabular-nums">{filteredTasks.length} de {tasks.length}</span>
       </div>
 
       {isLoading ? <TaskGroupsSkeleton /> :
         tasks.length === 0 ? (
           <EmptyState onCreate={() => setOpen(true)} />
+        ) : filteredTasks.length === 0 ? (
+          <FilteredEmpty onClear={clearFilters} />
         ) : view === "kanban" ? (
           <KanbanView tasks={filteredTasks} onPick={setSelected} leads={leads} projects={projects} />
         ) : (
@@ -242,12 +255,28 @@ function TarefasPage() {
 
 function EmptyState({ onCreate }: { onCreate: () => void }) {
   return (
-    <div className="grid place-items-center rounded-2xl border border-dashed border-border bg-surface-1/40 py-20 text-center">
-      <Inbox className="mb-3 h-10 w-10 text-muted-foreground" />
-      <h3 className="text-lg font-semibold">Nenhuma tarefa</h3>
-      <p className="mt-1 max-w-sm text-sm text-muted-foreground">Crie tarefas, defina checklists, subtarefas e acompanhe o tempo gasto.</p>
-      <Button variant="unstyled" size="unstyled" onClick={onCreate} className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground shadow-glow">
-        <Plus className="h-3.5 w-3.5" /> Criar primeira tarefa
+    <div className="liquid-glass relative grid place-items-center rounded-[28px] px-6 py-20 text-center">
+      <div className="liquid-well mb-4 grid h-14 w-14 place-items-center rounded-2xl text-muted-foreground">
+        <Inbox className="h-6 w-6" />
+      </div>
+      <h3 className="font-display text-lg font-semibold tracking-tight">Nenhuma tarefa ainda</h3>
+      <p className="mt-1 max-w-sm text-sm text-muted-foreground">Comece pela primeira e acompanhe prazos, checklists e subtarefas aqui.</p>
+      <Button variant="unstyled" size="unstyled" onClick={onCreate} className="relative z-10 mt-5 inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90">
+        <Plus className="h-4 w-4" /> Criar primeira tarefa
+      </Button>
+    </div>
+  );
+}
+
+function FilteredEmpty({ onClear }: { onClear: () => void }) {
+  return (
+    <div className="liquid-glass relative grid place-items-center rounded-[28px] px-6 py-16 text-center">
+      <div className="liquid-well mb-4 grid h-14 w-14 place-items-center rounded-2xl text-muted-foreground">
+        <Search className="h-6 w-6" />
+      </div>
+      <h3 className="font-display text-lg font-semibold tracking-tight">Nenhuma tarefa corresponde aos filtros</h3>
+      <Button variant="unstyled" size="unstyled" onClick={onClear} className="liquid-well liquid-well-hover relative z-10 mt-4 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-foreground">
+        <Filter className="h-3.5 w-3.5" /> Limpar filtros
       </Button>
     </div>
   );
@@ -257,12 +286,12 @@ function MetricCard({ icon: Icon, label, value, tone }: { icon: any; label: stri
   const colorMap = { danger: "text-destructive", warn: "text-warning", success: "text-success" } as const;
   const color = tone ? colorMap[tone] : "text-foreground";
   return (
-    <div className="rounded-xl border border-border bg-surface-2 p-3 shadow-card">
-      <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-muted-foreground">
-        <span>{label}</span>
-        <Icon className={`h-3.5 w-3.5 ${color}`} />
+    <div className="liquid-glass relative rounded-[22px] p-4">
+      <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-muted-foreground">
+        <span className="truncate">{label}</span>
+        <Icon className={`h-3.5 w-3.5 shrink-0 ${color}`} />
       </div>
-      <div className={`mt-1 text-2xl font-bold tabular-nums ${color}`}>{value}</div>
+      <div className={`mt-1.5 font-display text-3xl font-semibold tracking-tight tabular-nums ${color}`}>{value}</div>
     </div>
   );
 }
@@ -277,15 +306,14 @@ function ListView({ ativas, concluidas, toggle, del, onPick, leads, projects }: 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       {groups.map((g) => (
-        <div key={g.label} className="overflow-hidden rounded-2xl border border-border bg-surface-2 shadow-card">
-          <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
+        <div key={g.label} className="liquid-glass relative overflow-hidden rounded-[28px]">
+          <div className="flex items-center justify-between px-5 pb-2 pt-4">
             <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-primary" />
-              <h3 className="text-sm font-semibold">{g.label}</h3>
-              <span className="rounded-md bg-surface-3 px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground">{g.items.length}</span>
+              <h3 className="font-display text-base font-semibold tracking-tight">{g.label}</h3>
+              <span className="liquid-well rounded-full px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">{g.items.length}</span>
             </div>
           </div>
-          <ul className="divide-y divide-border">
+          <ul className="relative z-10 space-y-1 p-2">
             {g.items.map((t) => {
               const done = t.status === "concluida";
               const lead = leads.find((l: any) => l.id === t.lead_id);
@@ -294,28 +322,28 @@ function ListView({ ativas, concluidas, toggle, del, onPick, leads, projects }: 
               const checklistDone = t.checklist?.filter((c: any) => c.feito).length ?? 0;
               return (
                 <li key={t.id} onClick={() => onPick(t)}
-                  className="flex items-center gap-3 px-5 py-3.5 cursor-pointer transition hover:bg-surface-1/50">
-                  <Button variant="unstyled" size="unstyled" onClick={(e) => { e.stopPropagation(); toggle.mutate({ id: t.id, done: !done }); }}>
+                  className="liquid-well-hover flex cursor-pointer items-center gap-3 rounded-2xl px-3 py-3 transition-colors">
+                  <Button variant="unstyled" size="unstyled" aria-label={done ? "Reabrir tarefa" : "Concluir tarefa"} onClick={(e) => { e.stopPropagation(); toggle.mutate({ id: t.id, done: !done }); }}>
                     {done ? <CheckCircle2 className="h-5 w-5 text-success" /> : <Circle className="h-5 w-5 text-muted-foreground hover:text-primary" />}
                   </Button>
                   <div className="min-w-0 flex-1">
-                    <div className={`text-sm font-medium ${done ? "line-through text-muted-foreground" : ""}`}>{t.titulo}</div>
-                    <div className="text-[11px] text-muted-foreground flex flex-wrap items-center gap-2">
+                    <div className={`truncate text-sm font-medium ${done ? "line-through text-muted-foreground" : ""}`}>{t.titulo}</div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
                       <span>{fmtDue(t.prazo)}</span>
-                      {proj && <span>📁 {proj.titulo}</span>}
-                      {lead && <span>🎯 {lead.empresa || lead.nome}</span>}
+                      {proj && <span className="inline-flex items-center gap-1"><Folder className="h-3 w-3" /> {proj.titulo}</span>}
+                      {lead && <span className="inline-flex items-center gap-1"><Target className="h-3 w-3" /> {lead.empresa || lead.nome}</span>}
                       {checklistTotal > 0 && <span className="inline-flex items-center gap-0.5"><ListChecks className="h-3 w-3" /> {checklistDone}/{checklistTotal}</span>}
                     </div>
                   </div>
                   {!done && <StatusPill tone={tone(t.prioridade)}>{t.prioridade}</StatusPill>}
-                  <Button variant="unstyled" size="unstyled" onClick={(e) => { e.stopPropagation(); if (confirm("Excluir?")) del.mutate(t.id); }}
-                    className="grid h-7 w-7 place-items-center rounded-md text-muted-foreground hover:text-destructive">
+                  <Button variant="unstyled" size="unstyled" aria-label="Excluir tarefa" onClick={(e) => { e.stopPropagation(); if (confirm("Excluir?")) del.mutate(t.id); }}
+                    className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:text-destructive">
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </li>
               );
             })}
-            {g.items.length === 0 && <li className="px-5 py-6 text-center text-xs text-muted-foreground">Nada por aqui.</li>}
+            {g.items.length === 0 && <li className="px-5 py-8 text-center text-xs text-muted-foreground">Nada por aqui.</li>}
           </ul>
         </div>
       ))}
@@ -335,18 +363,18 @@ function KanbanView({ tasks, onPick, leads, projects }: { tasks: TaskRow[]; onPi
       {cols.map((c) => {
         const items = tasks.filter((t) => t.status === c.key);
         return (
-          <div key={c.key} className="rounded-2xl border border-border bg-surface-2 shadow-card">
-            <div className="flex items-center justify-between border-b border-border px-3 py-2.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider">{c.label}</h3>
-              <span className="text-[10px] tabular-nums text-muted-foreground">{items.length}</span>
+          <div key={c.key} className="liquid-glass relative rounded-[26px]">
+            <div className="flex items-center justify-between px-4 pb-1 pt-3.5">
+              <h3 className="font-display text-sm font-semibold tracking-tight">{c.label}</h3>
+              <span className="liquid-well rounded-full px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">{items.length}</span>
             </div>
-            <ul className="space-y-1.5 p-2 max-h-[60vh] overflow-y-auto">
+            <ul className="relative z-10 max-h-[60vh] space-y-1.5 overflow-y-auto p-2">
               {items.map((t) => {
                 const lead = leads.find((l) => l.id === t.lead_id);
                 const proj = projects.find((p) => p.id === t.project_id);
                 return (
                   <li key={t.id} onClick={() => onPick(t)}
-                    className="cursor-pointer rounded-lg border border-border bg-surface-1 p-2.5 text-xs transition hover:border-primary/40">
+                    className="liquid-well liquid-well-hover cursor-pointer rounded-2xl p-3 text-xs">
                     <div className="mb-1 flex items-start justify-between gap-2">
                       <span className="font-medium leading-snug line-clamp-2">{t.titulo}</span>
                       <StatusPill tone={tone(t.prioridade)}>{t.prioridade}</StatusPill>
@@ -356,10 +384,10 @@ function KanbanView({ tasks, onPick, leads, projects }: { tasks: TaskRow[]; onPi
                         <div className="h-full bg-primary" style={{ width: `${t.progresso}%` }} />
                       </div>
                     )}
-                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-muted-foreground">
                       <span>{fmtDue(t.prazo)}</span>
-                      {proj && <span>📁 {proj.titulo.slice(0, 20)}</span>}
-                      {lead && <span>🎯 {(lead.empresa || lead.nome).slice(0, 16)}</span>}
+                      {proj && <span className="inline-flex items-center gap-1"><Folder className="h-3 w-3" /> {proj.titulo.slice(0, 20)}</span>}
+                      {lead && <span className="inline-flex items-center gap-1"><Target className="h-3 w-3" /> {(lead.empresa || lead.nome).slice(0, 16)}</span>}
                     </div>
                   </li>
                 );
@@ -373,4 +401,4 @@ function KanbanView({ tasks, onPick, leads, projects }: { tasks: TaskRow[]; onPi
   );
 }
 
-const selectCls = "h-10 rounded-lg border border-border bg-surface-1 px-3 text-xs font-medium text-foreground focus:border-primary/60 focus:outline-none";
+const selectCls = "liquid-well relative z-10 h-10 max-w-[11rem] rounded-full border border-transparent px-3.5 text-xs font-medium text-foreground focus:border-primary/50 focus:outline-hidden";
